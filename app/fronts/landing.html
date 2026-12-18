@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block head %}
+    <title>Finance Manager – track every toman</title>
+    <meta name="description" content="Log income and expenses with Jalali dates, see monthly and yearly reports, and track your fund investments in one place.">
+{% endblock %}
+{% block nav %}{% endblock %}
+{% block main %}
+<main class="page">
+    <section class="hero">
+        <div>
+            <h1>Know where every toman went.</h1>
+            <p class="lead">Log what you earn and spend using Jalali dates, check your month at a glance, and keep your fund investments next to your cash.</p>
+            <div class="cta">
+                {% if user %}
+                    <a class="btn btn-solid btn-lg" href="/home">Open dashboard</a>
+                    <a class="btn btn-ghost btn-lg" href="/report">View reports</a>
+                {% else %}
+                    <a class="btn btn-solid btn-lg" href="/signup">Create account</a>
+                    <a class="btn btn-ghost btn-lg" href="/login">Log in</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <figure class="ledger" aria-label="Example ledger for Azar 1405">
+            <figcaption>
+                <span class="ledger-title">Azar 1405</span>
+                <span class="ledger-unit">amounts in toman</span>
+            </figcaption>
+            <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th scope="col">Date</th><th scope="col">Category</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Balance</th></tr>
+                </thead>
+                <tbody>
+                    <tr class="in"><td>1405/09/01</td><td>salary</td><td class="num">+18,000,000</td><td class="num">30,000,000</td></tr>
+                    <tr class="out"><td>1405/09/03</td><td>internet</td><td class="num">−390,000</td><td class="num">29,610,000</td></tr>
+                    <tr class="out"><td>1405/09/09</td><td>transportation</td><td class="num">−420,000</td><td class="num">29,190,000</td></tr>
+                    <tr class="in"><td>1405/09/14</td><td>mom gift</td><td class="num">+2,000,000</td><td class="num">31,190,000</td></tr>
+                    <tr class="out"><td>1405/09/20</td><td>investment</td><td class="num">−5,000,000</td><td class="num">26,190,000</td></tr>
+                    <tr class="out"><td>1405/09/26</td><td>transportation</td><td class="num">−180,000</td><td class="num">26,010,000</td></tr>
+                </tbody>
+            </table>
+            </div>
+            <div class="ledger-total">
+                <div class="split" role="img" aria-label="Income 20,000,000 versus expenses 5,990,000">
+                    <span class="split-in" style="flex: 20"></span>
+                    <span class="split-out" style="flex: 5.99"></span>
+                </div>
+                <p><span class="tag-in">Income 20,000,000</span><span class="tag-out">Expenses 5,990,000</span></p>
+            </div>
+        </figure>
+    </section>
+
+    <section class="features" aria-label="What you can do">
+        <article>
+            <h2>Log in your own calendar</h2>
+            <p>Pick dates with a Persian date picker. Every entry is stored with its Jalali month and year, so Farvardin to Esfand reports match the months you think in.</p>
+        </article>
+        <article>
+            <h2>Read your month in seconds</h2>
+            <p>Monthly and yearly reports show income against expenses, with a pie chart for each category. A net worth chart shows how your balance has moved since any date you choose.</p>
+        </article>
+        <article>
+            <h2>Keep investments in the picture</h2>
+            <p>Search investment funds by name, buy or sell units at the current price, and see what you hold without leaving the app.</p>
+        </article>
+        <article>
+            <h2>Make the categories yours</h2>
+            <p>Start with internet, transportation, salary and allowance, then add your own expense and income categories in Settings.</p>
+        </article>
+    </section>
+
+    {% if not user %}
+    <section class="closing">
+        <h2>Start with your current net worth.</h2>
+        <p>Sign up, enter what you have today, and add your first entry.</p>
+        <a class="btn btn-solid btn-lg" href="/signup">Create account</a>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

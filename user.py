@@ -1,10 +1,10 @@
 from datetime import date
 from intraction import transaction
 import json
-import report
+import app.report as report
 from investment import Investment
 class User:
-    address = "data/users.json"
+    address = "app/data/users.json"
     def __init__(self, first_name, last_name,username, password,liquid,investments=None,Ecatagories=None,
                  Icatagories=None):
         self.first = first_name
@@ -14,7 +14,7 @@ class User:
         self.liquid = liquid
         self.net_worth = self.liquid
         self.last_login = date.today()
-        self.db_address = f"data/trans/{self.username}_actions.csv"
+        self.db_address = f"app/data/trans/{self.username}_actions.csv"
         self.investments:list[Investment] = investments if investments is not None else []
         self.Ecatagories = Ecatagories if Ecatagories is not None else ["internet", "transportation"]
         self.Icatagories = Icatagories if Icatagories is not None else ["dad allowance", "mom gift", "salary"]

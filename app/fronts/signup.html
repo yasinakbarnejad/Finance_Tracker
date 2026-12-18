@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block head %}<title>Create account – Finance Manager</title>{% endblock %}
+{% block content %}
+<section class="auth panel">
+    <h1>Create account</h1>
+    {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    <form action="/signup" method="post">
+        <div class="row">
+            <div class="field">
+                <label for="fname">First name</label>
+                <input type="text" id="fname" name="fname" autocomplete="given-name" required>
+            </div>
+            <div class="field">
+                <label for="sname">Last name</label>
+                <input type="text" id="sname" name="sname" autocomplete="family-name" required>
+            </div>
+        </div>
+        <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+            <label for="repassword">Repeat password</label>
+            <input type="password" id="repassword" name="repassword" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+            <label for="net">Net worth today (Toman)</label>
+            <input type="number" id="net" name="net_worth" min="0" required>
+        </div>
+        <button class="btn btn-solid btn-block" type="submit">Create account</button>
+    </form>
+    <p class="aside">Already have an account? <a href="/login">Log in</a></p>
+</section>
+{% endblock %}

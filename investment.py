@@ -50,7 +50,7 @@ class Investment:
         data = response.json()
         if response.status_code !=200:
             return
-        with open("data/investment.json", "w") as f:
+        with open("app/data/investment.json", "w") as f:
             json.dump(data,f,indent=4)
     @staticmethod
     def search_investment(name):

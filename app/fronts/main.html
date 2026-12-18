@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block head %}
+    <title>Dashboard – Finance Manager</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1></div>
+
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+{% if user %}
+<dl class="stats">
+    <div class="panel stat"><dt>Name</dt><dd>{{ user.first }} {{ user.last }}</dd></div>
+    <div class="panel stat"><dt>Balance (Toman)</dt><dd>{{ "{:,.0f}".format(user.liquid) }}</dd></div>
+</dl>
+{% else %}
+<p class="alert" role="alert">Log in to add entries. <a href="/login">Log in</a> or <a href="/signup">create an account</a>.</p>
+{% endif %}
+
+<div class="entries">
+    <form class="panel entry-expense" action="/expense" method="post">
+        <h2>Add expense</h2>
+        <div class="field">
+            <label for="expense-amount">Amount (Toman)</label>
+            <input id="expense-amount" type="number" name="amount" min="1" required>
+        </div>
+        <div class="field">
+            <label for="expense-category">Category</label>
+            <select id="expense-category" name="catagory">
+                {% if user %}
+                    {% for category in user.Ecatagories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+                {% else %}
+                    <option value="internet">internet</option>
+                    <option value="transportation">transportation</option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="expense-date">Date</label>
+            <input id="expense-date" class="date" type="text" name="date" placeholder="1405/09/27" autocomplete="off" required>
+        </div>
+        <button class="btn btn-expense" type="submit">Add expense</button>
+    </form>
+
+    <form class="panel entry-income" action="/income" method="post">
+        <h2>Add income</h2>
+        <div class="field">
+            <label for="income-amount">Amount (Toman)</label>
+            <input id="income-amount" type="number" name="amount" min="1" required>
+        </div>
+        <div class="field">
+            <label for="income-category">Category</label>
+            <select id="income-category" name="catagory">
+                {% if user %}
+                    {% for category in user.Icatagories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+                {% else %}
+                    <option value="dad allowance">dad allowance</option>
+                    <option value="mom gift">mom gift</option>
+                    <option value="salary">salary</option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="income-date">Date</label>
+            <input id="income-date" class="date" type="text" name="date" placeholder="1405/09/27" autocomplete="off" required>
+        </div>
+        <button class="btn btn-income" type="submit">Add income</button>
+    </form>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $(".date").pDatepicker({ format: "YYYY/MM/DD", autoClose: true });
+    });
+</script>
+{% endblock %}
