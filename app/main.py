@@ -5,15 +5,17 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse , JSONResponse
 import uvicorn
 from fastapi.encoders import jsonable_encoder
-from user import User
-from intraction import transaction
+from app.models.user import User
+from app.models.transaction import Transaction
 from fastapi.staticfiles import StaticFiles
 import app.util as util
-from investment import Investment
+from app.models.investment import Investment
+import os
 
 fronts = Jinja2Templates(directory="app/fronts")
 app = fastapi.FastAPI()
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
+os.makedirs("app/data/trans", exist_ok=True)
 
 main_user = None
 @app.get("/" , response_class=HTMLResponse)
@@ -25,8 +27,8 @@ def home(request: fastapi.Request):
 @app.get("/home")
 def main(request: fastapi.Request):
     if main_user:
-        print(main_user.Ecatagories)
-        print(main_user.Icatagories)
+        print(main_user.Ecategories)
+        print(main_user.Icategories)
     return fronts.TemplateResponse(request,"main.html",
     {
         "request" : request,
@@ -112,7 +114,7 @@ def search(
 def save(request:fastapi.Request,
           ctype: int = fastapi.Form(...),
           category: str = fastapi.Form(...)):
-    main_user.add_catagory(category,ctype)
+    main_user.add_category(category,ctype)
     main_user.add_file()
     return RedirectResponse("/setting", status_code=303)
 @app.post("/trade")
@@ -142,7 +144,7 @@ def trade(request:fastapi.Request,
                 request,"investment.html", {"user": main_user, "error": "not enough stocks"})
               
         main_user.investments.append(investment)
-    new_trans = transaction(amount*investment.price, "investment",-action, datetime.date.today(), *util.get_jdate())
+    new_trans = Transaction(amount*investment.price, "investment",-action, datetime.date.today(), *util.get_jdate())
     main_user.action(new_trans)
     return fronts.TemplateResponse(
         request,"main.html", {"user": main_user, "error": ""}
@@ -150,14 +152,14 @@ def trade(request:fastapi.Request,
 @app.post("/income")
 def income(request:fastapi.Request,
           amount: int = fastapi.Form(...),
-          catagory: str = fastapi.Form(...),
+          category: str = fastapi.Form(...),
           date: str = fastapi.Form(...)):
     
     year, month, day = map(int, date.split("/"))
     gregorian_date = util.date_convertor(date)
     
     try:
-        new_trans = transaction(amount, catagory,1, gregorian_date, month,year)
+        new_trans = Transaction(amount, category,1, gregorian_date, month,year)
     except Exception as e:
         return fronts.TemplateResponse(request,"main.html", {"request":request, "error":repr(e)})
     if not main_user:
@@ -167,14 +169,14 @@ def income(request:fastapi.Request,
 @app.post("/expense")
 def expense(request:fastapi.Request,
           amount: int = fastapi.Form(...),
-          catagory: str = fastapi.Form(...),
+          category: str = fastapi.Form(...),
           date: str = fastapi.Form(...)):
     
     year, month, day = map(int, date.split("/"))
     gregorian_date = util.date_convertor(date)
     
     try:
-        new_trans = transaction(amount, catagory,-1, gregorian_date, month, year)
+        new_trans = Transaction(amount, category,-1, gregorian_date, month, year)
     except Exception as e:
         return fronts.TemplateResponse(request,"main.html", {"request":request, "error":repr(e)})
     if not main_user:
@@ -209,15 +211,15 @@ def get_monthly_chart(request:fastapi.Request,
         "request": request,
         "chart1": report.first.to_html(
             full_html=False,
-            include_plotlyjs=True
+            include_plotlyjs="cdn"
         ),
         "chart2": report.second.to_html(
             full_html=False,
-            include_plotlyjs=True
+            include_plotlyjs=False
         ),
         "chart3": report.third.to_html(
             full_html=False,
-            include_plotlyjs=True
+            include_plotlyjs=False
         ),
         "user": main_user
     }
@@ -236,15 +238,15 @@ def get_monthly_chart(request:fastapi.Request,
         "request": request,
         "chart1": report.first.to_html(
             full_html=False,
-            include_plotlyjs=True
+            include_plotlyjs="cdn"
         ),
         "chart2": report.second.to_html(
             full_html=False,
-            include_plotlyjs=True
+            include_plotlyjs=False
         ),
         "chart3": report.third.to_html(
             full_html=False,
-            include_plotlyjs=True
+            include_plotlyjs=False
         ),
         "user": main_user
     }

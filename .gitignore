@@ -1,22 +1,28 @@
-# .gitignore (at your project root)
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 
 # Environment variables
 .env
 
-#command files
+# Runtime data (keep the folder, ignore its contents)
+app/data/*
+!app/data/.gitkeep
+temp.json
+
+# Local scratch files
 test.py
 todo.txt
+#npm
+app/node_modules
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
 
-
-app/data/users.json
-app/data/trans/
-app/data/investment.json
-temp.json
-data/names.json
-__pycache__/
-*.pyc
-.venv/

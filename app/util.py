@@ -7,7 +7,7 @@ def date_convertor(jdate):
 def get_jdate():
     return  jdatetime.date.today().month, jdatetime.date.today().year
 def get_names():
-    with open("temp.json", "r") as file:
+    with open("app/data/investment.json", "r") as file:
         name_dict = json.load(file)
     investments = name_dict["items"]
     names = [item["name"] for item in investments]
