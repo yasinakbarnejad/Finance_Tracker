@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block head %}<title>Investments – Finance Manager</title>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Investments</h1></div>
+
+<section class="panel toolbar" aria-label="Search funds">
+    <form action="/investment/investments" method="post">
+        <div class="field">
+            <label for="investment">Fund name</label>
+            <input type="text" id="investment" name="investment" required>
+        </div>
+        <button class="btn btn-solid" type="submit">Search funds</button>
+    </form>
+</section>
+
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+{% if investments %}
+<section class="funds" aria-label="Search results">
+    {% for item in investments %}
+    <article class="panel fund">
+        <h2>{{ item.name }}</h2>
+        <dl>
+            <dt>Price</dt><dd>{{ item.price }}</dd>
+            <dt>Units held</dt><dd>{{ item.stocks }}</dd>
+            <dt>Value</dt><dd>{{ item.value }}</dd>
+        </dl>
+        <form class="trade" method="POST" action="/trade">
+            <input type="hidden" name="name" value="{{ item.name }}">
+            <label class="sr-only" for="amount-{{ loop.index }}">Units</label>
+            <input type="number" id="amount-{{ loop.index }}" name="amount" min="1" value="1">
+            <button class="btn btn-income btn-sm" name="action" value="1">Buy</button>
+            <button class="btn btn-expense btn-sm" name="action" value="-1">Sell</button>
+        </form>
+    </article>
+    {% endfor %}
+</section>
+{% elif investments is defined and not error %}
+<p class="panel empty">No funds match that name. Try a shorter or different name.</p>
+{% else %}
+<p class="panel empty">Search for a fund by name to see its price and buy or sell units.</p>
+{% endif %}
+{% endblock %}

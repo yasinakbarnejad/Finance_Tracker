@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block head %}
+    <title>Reports – Finance Manager</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reports</h1></div>
+
+<section class="panel toolbar" aria-label="Report options">
+    <form action="/select" method="post">
+        <fieldset>
+            <legend>Report type</legend>
+            <div class="seg-group">
+                <label class="seg"><input type="radio" name="type" value="1" required {% if type == 1 %}checked{% endif %}><span>Monthly</span></label>
+                <label class="seg"><input type="radio" name="type" value="2" {% if type == 2 %}checked{% endif %}><span>Annual</span></label>
+                <label class="seg"><input type="radio" name="type" value="3" {% if type == 3 %}checked{% endif %}><span>Net worth</span></label>
+            </div>
+        </fieldset>
+        <button class="btn btn-ghost" type="submit">Continue</button>
+    </form>
+
+    {% if type == 1 %}
+    <form action="/api/monthlychart" method="post">
+        <div class="field">
+            <label for="months">Month</label>
+            <select id="months" name="months">
+                <option value="1">Farvardin</option>
+                <option value="2">Ordibehesht</option>
+                <option value="3">Khordad</option>
+                <option value="4">Tir</option>
+                <option value="5">Mordad</option>
+                <option value="6">Shahrivar</option>
+                <option value="7">Mehr</option>
+                <option value="8">Aban</option>
+                <option value="9">Azar</option>
+                <option value="10">Dey</option>
+                <option value="11">Bahman</option>
+                <option value="12">Esfand</option>
+            </select>
+        </div>
+        <button class="btn btn-solid" type="submit">Show monthly report</button>
+    </form>
+    {% elif type == 2 %}
+    <form action="/api/annualchart" method="post">
+        <div class="field">
+            <label for="year">Year</label>
+            <input type="number" id="year" name="year" placeholder="1405" min="1300" required>
+        </div>
+        <button class="btn btn-solid" type="submit">Show annual report</button>
+    </form>
+    {% elif type == 3 %}
+    <form action="/api/netchart" method="post">
+        <div class="field">
+            <label for="date">Since</label>
+            <input type="text" id="date" name="date" placeholder="1405/01/01" autocomplete="off" required>
+        </div>
+        <button class="btn btn-solid" type="submit">Show net worth</button>
+        <script>
+            $(document).ready(function () {
+                $("#date").pDatepicker({ format: "YYYY/MM/DD", autoClose: true });
+            });
+        </script>
+    </form>
+    {% endif %}
+</section>
+
+{% if chart1 %}
+<section class="charts" aria-label="Report charts">
+    <div class="panel chart wide">
+        <h2>{% if chart2 %}Income and expenses{% else %}Net worth over time{% endif %}</h2>
+        {{ chart1 | safe }}
+    </div>
+    {% if chart2 %}
+    <div class="panel chart">
+        <h2>Expenses by category</h2>
+        {{ chart2 | safe }}
+    </div>
+    {% endif %}
+    {% if chart3 %}
+    <div class="panel chart">
+        <h2>Income by category</h2>
+        {{ chart3 | safe }}
+    </div>
+    {% endif %}
+</section>
+{% else %}
+<p class="panel empty">Choose a report type, then pick the period to see your charts.</p>
+{% endif %}
+{% endblock %}

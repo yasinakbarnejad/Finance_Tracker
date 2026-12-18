@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block head %}<title>Settings – Finance Manager</title>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Settings</h1></div>
+
+{% if user %}
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<div class="settings">
+    <form class="panel" action="/save" method="post">
+        <h2>Add a category</h2>
+        <div class="field">
+            <label for="ctype">Type</label>
+            <select id="ctype" name="ctype">
+                <option value="-1">Expense</option>
+                <option value="1">Income</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="category">Category name</label>
+            <input type="text" id="category" name="category" required>
+        </div>
+        <button class="btn btn-solid" type="submit">Add category</button>
+    </form>
+
+    <section class="panel">
+        <h2>Your categories</h2>
+        <h3>Expenses</h3>
+        <ul class="chips chips-out">
+            {% for c in user.Ecatagories %}<li>{{ c }}</li>{% endfor %}
+        </ul>
+        <h3>Income</h3>
+        <ul class="chips chips-in">
+            {% for c in user.Icatagories %}<li>{{ c }}</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+{% else %}
+<p class="alert" role="alert">Log in to manage your categories. <a href="/login">Log in</a></p>
+{% endif %}
+{% endblock %}

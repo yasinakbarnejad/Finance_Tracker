@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/theme.css">
+    {% block head %}<title>Finance Manager</title>{% endblock %}
+</head>
+<body>
+{% block header %}
+<header class="top">
+    <div class="top-inner">
+        <a class="brand" href="/">Finance Manager</a>
+        {% block nav %}
+        <nav class="main-nav" aria-label="Main">
+            <a href="/home">Dashboard</a>
+            <a href="/report">Reports</a>
+            <a href="/investment">Investments</a>
+            <a href="/setting">Settings</a>
+            <a href="/contact">Contact</a>
+        </nav>
+        {% endblock %}
+        <div class="account">
+            {% if user %}
+                <span class="who">{{ user.first }}</span>
+            {% else %}
+                <a class="link" href="/login">Log in</a>
+                <a class="btn btn-solid btn-sm" href="/signup">Create account</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+{% endblock %}
+{% block main %}
+<main class="page">
+    {% block content %}{% endblock %}
+</main>
+{% endblock %}
+<footer class="foot">
+    <span>Finance Manager</span>
+    <a href="/contact">Contact</a>
+</footer>
+</body>
+</html>

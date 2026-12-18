@@ -1,0 +1,22 @@
+# .gitignore (at your project root)
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables
+.env
+
+#command files
+test.py
+todo.txt
+
+
+app/data/users.json
+app/data/trans/
+app/data/investment.json
+temp.json
+data/names.json
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,125 @@
+.Title {
+    text-align: center;
+    color: blue;
+}
+body {
+    background-color: black;
+    margin: 0;
+    padding: 0;
+}
+.Menu {
+    color:white;
+    background-color: grey;
+    width: 100%;
+    display: flex;
+}
+#net_worth {
+    color: chocolate;
+}
+.main {
+        display: flex;
+}
+h3 {
+    display:inline-flex;
+    padding-right: 50px;
+}
+h4 {
+    color: white;
+}
+.menu {
+    color: white;
+}
+.Dash {
+    color: blueviolet;
+    display: flex;
+    justify-content: space-between;
+}
+.link {
+    color: wheat;
+}
+.selection {
+    background-color: burlywood;
+    width: 100%;
+    margin: 0;
+    padding-top: 1px;
+    height: 40px;
+    display: flex;
+}
+.month {
+    display: flex;
+    color: black;
+    align-items: center;
+    padding-left: 30px;
+    gap: 35px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+}
+.month form #months{
+    margin-left: 30px;
+}
+.selector {
+    display: flex;
+    color: black;
+    margin: 0;
+    align-items: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    margin-left: 8px;
+}
+.selector form label {
+    margin-left: 20px;
+  }
+.selector form .field {
+    display: flex;
+    align-items: center;
+  }
+.selection #button{
+    margin-left: 30px;
+}
+.reports {
+    background-color: aqua;
+
+}
+.reports #first_chart {
+    background-color: beige;
+}
+button{
+    width: 160px;
+    height: 40px;
+}
+select {
+    width: 160px;
+}
+#first {
+    padding-left: 10px;
+}
+#sign {
+    margin-left: auto;
+}
+.investments{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    background-color: white;
+}
+.card {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 16px;
+      width: 220px;
+}
+.controls { display: flex; gap: 6px; margin-top: 10px; align-items: center; }
+.controls input {
+    width: 60px;
+    padding: 4px 6px;
+    text-align: center;
+}
+.controls button { 
+    padding: 6px 10px; 
+    cursor: pointer; 
+    border-radius: 4px; 
+    border: 1px solid #888; 
+}
+.buy  { background: #d4f7d4; }
+.sell { background: #f7d4d4; }
