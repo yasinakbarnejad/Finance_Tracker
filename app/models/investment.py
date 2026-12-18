@@ -54,7 +54,7 @@ class Investment:
             json.dump(data,f,indent=4)
     @staticmethod
     def search_investment(name):
-        data = json.load(open("temp.json", encoding="utf-8"))
+        data = json.load(open("app/data/investment.json", encoding="utf-8"))
         items = data["items"]
         matches = [item for item in items if name in item["name"]]
         return matches

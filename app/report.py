@@ -41,15 +41,15 @@ class Monthly(Report):
     @staticmethod
     def expense_pie(df:pd.DataFrame, month):
         filtered = df[(df["type"]==-1) & (df["month"]==month)] 
-        final = filtered[["catagory","amount"]]
-        df_grouped = final.groupby('catagory', as_index=False)['amount'].sum()
-        return px.pie(df_grouped, values='amount', names='catagory')
+        final = filtered[["category","amount"]]
+        df_grouped = final.groupby('category', as_index=False)['amount'].sum()
+        return px.pie(df_grouped, values='amount', names='category')
     @staticmethod
     def income_pie(df:pd.DataFrame, month):
         filtered = df[(df["type"]==1) & (df["month"]==month)] 
-        final = filtered[["catagory","amount"]]
-        df_grouped = final.groupby('catagory', as_index=False)['amount'].sum()
-        return px.pie(df_grouped, values='amount', names='catagory')
+        final = filtered[["category","amount"]]
+        df_grouped = final.groupby('category', as_index=False)['amount'].sum()
+        return px.pie(df_grouped, values='amount', names='category')
 class Annual(Report):
     def __init__(self, year, address):
         df = self.read_file(address)
@@ -69,15 +69,15 @@ class Annual(Report):
     @staticmethod
     def income_pie(df:pd.DataFrame, year):
         filtered = df[(df["type"]==1) & (df["year"]==year)] 
-        final = filtered[["catagory","amount"]]
-        df_grouped = final.groupby('catagory', as_index=False)['amount'].sum()
-        return px.pie(df_grouped, values='amount', names='catagory')
+        final = filtered[["category","amount"]]
+        df_grouped = final.groupby('category', as_index=False)['amount'].sum()
+        return px.pie(df_grouped, values='amount', names='category')
     @staticmethod
     def expense_pie(df:pd.DataFrame, year):
             filtered = df[(df["type"]==-1) & (df["year"]==year)] 
-            final = filtered[["catagory","amount"]]
-            df_grouped = final.groupby('catagory', as_index=False)['amount'].sum()
-            return px.pie(df_grouped, values='amount', names='catagory')
+            final = filtered[["category","amount"]]
+            df_grouped = final.groupby('category', as_index=False)['amount'].sum()
+            return px.pie(df_grouped, values='amount', names='category')
     @staticmethod
     def compare_chart(df:pd.DataFrame, year):
         filtered_income = df[(df["type"]==1) & (df["year"]==year)]
