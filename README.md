@@ -38,7 +38,7 @@ finance-tracker/
 │   ├── investment.py      # Investment model and fund data fetching
 │   ├── report.py          # Monthly, Annual and Net report builders
 │   ├── util.py            # Date conversion helpers
-│   ├── templates/         # Jinja2 pages
+│   ├── fronts/         # Jinja2 pages
 │   ├── static/            # CSS and images
 │   └── data/              # Runtime data (git-ignored)
 ├── requirements.txt
@@ -46,13 +46,11 @@ finance-tracker/
 └── LICENSE
 ```
 
-Adjust the file names above if your layout differs.
-
 ## Getting started
 
 ```bash
-git clone https://github.com/yasinakbarnejad/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/yasinakbarnejad/Finance_Tracker.git
+cd Finance_Tracker
 
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
