@@ -5,6 +5,7 @@ class Transaction:
     def __init__(self,amount,category, type,date:datetime, month, year):
         self.date = date
         self.get_amount(amount)
+        #wheter its expense or income
         self.get_type(type)
         self.category = category
         self.month = month

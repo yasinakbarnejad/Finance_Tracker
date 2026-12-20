@@ -29,9 +29,9 @@
         </div>
         <div class="field">
             <label for="expense-category">Category</label>
-            <select id="expense-category" name="catagory">
+            <select id="expense-category" name="category">
                 {% if user %}
-                    {% for category in user.Ecatagories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+                    {% for category in user.Ecategories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
                 {% else %}
                     <option value="internet">internet</option>
                     <option value="transportation">transportation</option>
@@ -53,9 +53,9 @@
         </div>
         <div class="field">
             <label for="income-category">Category</label>
-            <select id="income-category" name="catagory">
+            <select id="income-category" name="category">
                 {% if user %}
-                    {% for category in user.Icatagories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+                    {% for category in user.Icategories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
                 {% else %}
                     <option value="dad allowance">dad allowance</option>
                     <option value="mom gift">mom gift</option>
