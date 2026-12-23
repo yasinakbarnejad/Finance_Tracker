@@ -1,16 +1,19 @@
 import fastapi
 from datetime import datetime
-import datetime
+from database import base, engine, get_db
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse , JSONResponse
 import uvicorn
+from sqlalchemy import select
 from fastapi.encoders import jsonable_encoder
 from app.models.user import User
 from app.models.transaction import Transaction
 from fastapi.staticfiles import StaticFiles
 import app.util as util
 from app.models.investment import Investment
+from app.models import *
 import os
+from sqlalchemy.orm import Session,selectinload
 
 fronts = Jinja2Templates(directory="app/fronts")
 app = fastapi.FastAPI()
@@ -48,7 +51,7 @@ def report_page(request: fastapi.Request, error: str | None = None):
     {
         "request" : request,
         "user" : main_user,
-        "type" : 0
+        "type" : -1
     })
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: fastapi.Request, error: str | None = None):
@@ -75,7 +78,7 @@ def select_report_type(
     request:fastapi.Request,
     type: str= fastapi.Form(...)):
     if not type:
-        type_num = 0 
+        type_num = -1
     else:
         type_num = int(type)
     return fronts.TemplateResponse(request,"report.html", {"request":request, "user":main_user, "type" : type_num})
@@ -172,7 +175,7 @@ def expense(request:fastapi.Request,
           category: str = fastapi.Form(...),
           date: str = fastapi.Form(...)):
     
-    year, month, day = map(int, date.split("/"))
+    year, month, _ = map(int, date.split("/"))
     gregorian_date = util.date_convertor(date)
     
     try:
@@ -186,10 +189,12 @@ def expense(request:fastapi.Request,
 @app.post("/login")
 def login(request:fastapi.Request,
           username: str = fastapi.Form(...),
-          password: str = fastapi.Form(...)):
+          password: str = fastapi.Form(...),
+          db:Session= fastapi.Depends(get_db)):
     if (not username or not password):
         return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"invalid input"})
-    user = User.find_user(username)
+    stmt = select(UserS).where(UserS.username==username)
+    user = db.scalars(stmt).one_or_none()
     if not user:
         return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"user is not found"})
     if user.password != password:

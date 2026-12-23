@@ -4,7 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.models as md
-from app.base import Base
+from app.base import base
 
 from collections.abc import Generator
 
@@ -30,7 +30,7 @@ SessionLocal = sessionmaker(
 )
 
 def init_db():
-    Base.metadata.create_all(bind=engine)
+    base.metadata.create_all(bind=engine)
 def get_db()->Generator[Session,None,None]:
     db = SessionLocal()
     try:
@@ -40,3 +40,4 @@ def get_db()->Generator[Session,None,None]:
         raise
     finally:
         db.close()
+init_db()

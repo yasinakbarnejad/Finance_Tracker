@@ -16,7 +16,7 @@ class Transaction:
         else:
             raise ValueError()
     def get_type(self,type):
-        if not(type==1 or type==-1):
+        if not(type==1 or type==0):
             raise ValueError()
         else:
             self.type =type

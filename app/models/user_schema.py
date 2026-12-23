@@ -1,23 +1,24 @@
-from sqlalchemy import Integer, String, DATE
-from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import  Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import  Integer, String, BigInteger, DATE
 
-from app.base import Base
-from datetime import datetime
+from app.base import base
+from datetime import date
 
-class UserS(Base):
-    __tablename__ = "user"
+from app.models import transaction
 
-    id = Mapped[int] = mapped_column(primary_key=True)
+class UserS(base):
+    __tablename__ = "users"
+
+    id : Mapped[int] = mapped_column(primary_key=True)
 
     first : Mapped[str] = mapped_column(String(50),nullable=False)
     last : Mapped[str] = mapped_column(String(50),nullable=False)
-    username : Mapped[str] = mapped_column(String(20),nullable=False)
+    username : Mapped[str] = mapped_column(String(40),nullable=False)
+    email : Mapped[str] = mapped_column(String(200),nullable=False)
     password : Mapped[str] = mapped_column(String(120),nullable=False)
-    liquid : Mapped[int] = mapped_column(Integer,nullable=False)
-    net_worth : Mapped[int] = mapped_column(Integer,nullable=False)
+    net_worth : Mapped[int] = mapped_column(BigInteger,nullable=False)
     
-    last_login : Mapped[datetime] = mapped_column(DATE,nullable=True)
+    last_login : Mapped[date] = mapped_column(DATE,nullable=True)
 
-
+    transactions : Mapped[list["TransactionS"]] = relationship()
 
