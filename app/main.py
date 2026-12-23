@@ -1,6 +1,6 @@
 import fastapi
 from datetime import datetime
-from database import base, engine, get_db
+from app.database import base, engine, get_db
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse , JSONResponse
 import uvicorn
@@ -200,7 +200,7 @@ def login(request:fastapi.Request,
     if user.password != password:
         return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"password is wrong"})
     global main_user
-    main_user = user
+    main_user = User(user.first,user.last,user.username,user.password,user.net_worth,[])
     return RedirectResponse("/home", status_code=303)
 @app.post("/api/monthlychart")
 def get_monthly_chart(request:fastapi.Request,
@@ -282,17 +282,22 @@ def signup(request:fastapi.Request,
           username: str = fastapi.Form(...),
           repassword: str = fastapi.Form(...),
           password: str = fastapi.Form(...),
-          net_worth: int = fastapi.Form(...)):
+          net_worth: int = fastapi.Form(...),
+          db: Session= fastapi.Depends(get_db)):
+    
     if (net_worth < 0):
         return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"your net worth cant be negative"})
-    user = User.find_user(username)
+    if password != repassword:
+            return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"passwords dont match"})
+    stmt = select(UserS).where(UserS.username==username)
+    user = db.scalars(stmt).one_or_none()
     if user:
         return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"user already exists"})
-    if password != repassword:
-        return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"passwords dont match"})
     
     global main_user
     main_user = User(fname,sname,username,password,net_worth)
-    main_user.add_file()
+    db.add(user:=UserS(first=fname,last=sname,username=username,password=password,net_worth=net_worth,last_login=datetime.today().date()))
+    db.commit()
+    db.refresh(user)
     return RedirectResponse("/home", status_code=303)
 
