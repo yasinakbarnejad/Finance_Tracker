@@ -29,9 +29,6 @@ def home(request: fastapi.Request):
     })
 @app.get("/home")
 def main(request: fastapi.Request):
-    if main_user:
-        print(main_user.Ecategories)
-        print(main_user.Icategories)
     return fronts.TemplateResponse(request,"main.html",
     {
         "request" : request,
@@ -103,7 +100,6 @@ def search(
         bought= next((invest for invest in main_user.investments if investment_block["name"]==invest.name),None)
         if bought==None:
             bought = Investment(investment_block["name"])
-        print(type(investment_block))
         bought.find_price(investment_block.get("cancelNav",-1))
         resualt.append(bought)
     print(resualt)
@@ -116,15 +112,17 @@ def search(
 @app.post("/save")
 def save(request:fastapi.Request,
           ctype: int = fastapi.Form(...),
-          category: str = fastapi.Form(...)):
-    main_user.add_category(category,ctype)
-    main_user.add_file()
+          category: str = fastapi.Form(...),
+          db: Session = fastapi.Depends(get_db)):
+    main_user.categories.append(Category(name=category,type=ctype))
+    
     return RedirectResponse("/setting", status_code=303)
 @app.post("/trade")
 def trade(request:fastapi.Request,
           amount: int = fastapi.Form(...),
           name: str = fastapi.Form(...),
-          action: int = fastapi.Form(...)):
+          action: int = fastapi.Form(...),
+          db: Session = fastapi.Depends(get_db)):
     investment = next((item for item in main_user.investments if item.name==name),None)
     if investment:
         if(action==1):
@@ -147,8 +145,12 @@ def trade(request:fastapi.Request,
                 request,"investment.html", {"user": main_user, "error": "not enough stocks"})
               
         main_user.investments.append(investment)
-    new_trans = Transaction(amount*investment.price, "investment",-action, datetime.date.today(), *util.get_jdate())
-    main_user.action(new_trans)
+    stmt = select(UserS).where(UserS.id == main_user.id)
+    user = db.execute(stmt).scalar()
+    month, year = util.get_jdate()
+    user.transactions.append(TransactionS(amount=amount*investment.price,type=1-action,category="investment",date=datetime.date.today()),month=month,year=year)
+    db.commit()
+    db.refresh(user)
     return fronts.TemplateResponse(
         request,"main.html", {"user": main_user, "error": ""}
     )   

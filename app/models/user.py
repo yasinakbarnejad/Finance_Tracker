@@ -3,6 +3,17 @@ from app.models.transaction import Transaction
 import json
 import app.report as report
 from app.models.investment import Investment
+from app.models import Category
+from sqlalchemy import or_
+
+#helpers
+def available(session, user, type_):
+        return session.query(Category).filter(
+            Category.type == type_,
+            or_(Category.user_id == user.id, Category.user_id.is_(None)),
+        ).order_by(Category.user_id.nulls_first(), Category.name).all()
+
+
 class User:
     address = "app/data/users.json"
     def __init__(self, first_name, last_name,username, password,liquid,investments=None,Ecategories=None,

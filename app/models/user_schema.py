@@ -1,10 +1,9 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import  Integer, String, BigInteger, DATE
+from sqlalchemy import String, BigInteger, DATE
 
 from app.base import base
 from datetime import date
 
-from app.models import transaction
 
 class UserS(base):
     __tablename__ = "users"
@@ -22,3 +21,20 @@ class UserS(base):
 
     transactions : Mapped[list["TransactionS"]] = relationship()
 
+    categories = relationship(
+        "Category",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+    Ecategories = relationship(
+        "Category",
+        primaryjoin="and_(User.id == Category.user_id, Category.type == 'expense')",
+        viewonly=True,
+    )
+    Icategories = relationship(
+        "Category",
+        primaryjoin="and_(User.id == Category.user_id, Category.type == 'income')",
+        viewonly=True,
+    )
+    

@@ -1,5 +1,8 @@
 import jdatetime
 import json
+from app.models import Category
+from sqlalchemy import or_
+
 def date_convertor(jdate):
     year, month, day = map(int, jdate.split("/"))
     jalali_date = jdatetime.date(year, month, day)
