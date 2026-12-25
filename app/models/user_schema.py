@@ -29,12 +29,12 @@ class UserS(base):
 
     Ecategories = relationship(
         "Category",
-        primaryjoin="and_(User.id == Category.user_id, Category.type == 'expense')",
+        primaryjoin="and_(UserS.id == Category.user_id, Category.type == 'expense')",
         viewonly=True,
     )
     Icategories = relationship(
         "Category",
-        primaryjoin="and_(User.id == Category.user_id, Category.type == 'income')",
+        primaryjoin="and_(UserS.id == Category.user_id, Category.type == 'income')",
         viewonly=True,
     )
     

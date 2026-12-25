@@ -23,7 +23,7 @@
     </form>
 
     {% if type == 1 %}
-    <form action="/api/monthlychart" method="post">
+    <form action="/api/monthlychart" method="get">
         <div class="field">
             <label for="months">Month</label>
             <select id="months" name="months">
@@ -44,7 +44,7 @@
         <button class="btn btn-solid" type="submit">Show monthly report</button>
     </form>
     {% elif type == 2 %}
-    <form action="/api/annualchart" method="post">
+    <form action="/api/annualchart" method="get">
         <div class="field">
             <label for="year">Year</label>
             <input type="number" id="year" name="year" placeholder="1405" min="1300" required>
@@ -52,7 +52,7 @@
         <button class="btn btn-solid" type="submit">Show annual report</button>
     </form>
     {% elif type == 3 %}
-    <form action="/api/netchart" method="post">
+    <form action="/api/netchart" method="get">
         <div class="field">
             <label for="date">Since</label>
             <input type="text" id="date" name="date" placeholder="1405/01/01" autocomplete="off" required>

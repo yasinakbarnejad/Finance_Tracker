@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block head %}
+    <title>Log in required – Finance Manager</title>
+    <meta name="robots" content="noindex">
+{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Log in required</h1></div>
+
+<section class="panel gate" aria-labelledby="gate-title">
+    <span class="gate-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="4" y="10.5" width="16" height="10" rx="2"/>
+            <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+            <circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+    </span>
+
+    <div class="gate-body">
+        <p class="gate-kicker">401 · Not authenticated</p>
+        <h2 id="gate-title">You need to be logged in to see this page.</h2>
+        <p class="gate-text">
+            Your session has ended, or this link was opened in a different browser.
+            Log in again and you'll go straight back{% if next %} to <span class="gate-to">{{ next }}</span>{% endif %}.
+        </p>
+        <div class="gate-actions">
+            <a class="btn btn-solid btn-lg" href="/login{% if next %}?next={{ next | urlencode }}{% endif %}">Log in</a>
+            <a class="btn btn-ghost btn-lg" href="/signup">Create account</a>
+        </div>
+        <p class="gate-hint">
+            Nothing is stored in the browser — your balance, entries and categories stay on the server
+            and come back as soon as you log in.
+        </p>
+    </div>
+</section>
+{% endblock %}

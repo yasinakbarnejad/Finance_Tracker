@@ -11,7 +11,7 @@
         <div class="field">
             <label for="ctype">Type</label>
             <select id="ctype" name="ctype">
-                <option value="-1">Expense</option>
+                <option value="0">Expense</option>
                 <option value="1">Income</option>
             </select>
         </div>
@@ -26,11 +26,11 @@
         <h2>Your categories</h2>
         <h3>Expenses</h3>
         <ul class="chips chips-out">
-            {% for c in user.Ecatagories %}<li>{{ c }}</li>{% endfor %}
+            {% for c in ecat %}<li>{{ c.name }}</li>{% endfor %}
         </ul>
         <h3>Income</h3>
         <ul class="chips chips-in">
-            {% for c in user.Icatagories %}<li>{{ c }}</li>{% endfor %}
+            {% for c in icat %}<li>{{ c.name }}</li>{% endfor %}
         </ul>
     </section>
 </div>

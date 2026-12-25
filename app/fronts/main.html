@@ -14,7 +14,7 @@
 {% if user %}
 <dl class="stats">
     <div class="panel stat"><dt>Name</dt><dd>{{ user.first }} {{ user.last }}</dd></div>
-    <div class="panel stat"><dt>Balance (Toman)</dt><dd>{{ "{:,.0f}".format(user.liquid) }}</dd></div>
+    <div class="panel stat"><dt>Balance (Toman)</dt><dd>{{ "{:,.0f}".format(user.net_worth) }}</dd></div>
 </dl>
 {% else %}
 <p class="alert" role="alert">Log in to add entries. <a href="/login">Log in</a> or <a href="/signup">create an account</a>.</p>
@@ -31,7 +31,7 @@
             <label for="expense-category">Category</label>
             <select id="expense-category" name="category">
                 {% if user %}
-                    {% for category in user.Ecategories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+                    {% for category in ecat %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
                 {% else %}
                     <option value="internet">internet</option>
                     <option value="transportation">transportation</option>
@@ -55,7 +55,7 @@
             <label for="income-category">Category</label>
             <select id="income-category" name="category">
                 {% if user %}
-                    {% for category in user.Icategories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+                    {% for category in icat %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
                 {% else %}
                     <option value="dad allowance">dad allowance</option>
                     <option value="mom gift">mom gift</option>

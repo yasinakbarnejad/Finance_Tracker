@@ -16,7 +16,7 @@ class Category(base):
     type: Mapped[int] = mapped_column(String, nullable=False)      
     name: Mapped[int] = mapped_column(String, nullable=False)
 
-    user = relationship("User", back_populates="categories")
+    user = relationship("UserS", back_populates="categories")
 
     __table_args__ = (
         CheckConstraint("type IN ('expense','income')", name="ck_category_type"),
@@ -35,7 +35,8 @@ class Category(base):
             postgresql_where=text("user_id IS NULL"),
         ),
     )
-
+    def __repr__(self):
+        return self.name
     @classmethod
     def defaults(cls, session, type_):
         return session.query(cls).filter(
