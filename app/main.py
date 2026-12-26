@@ -6,13 +6,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse , JSONResponse
 import uvicorn
 from sqlalchemy import select, or_
 from fastapi.encoders import jsonable_encoder
-from app.models.user import User
+from app.models.user_service import User
 from app.models.transaction import Transaction
 from fastapi.staticfiles import StaticFiles
 import app.util as util
 from app.models.investment import Investment
 from app.models import *
 import os
+import app.report as reportm
 from sqlalchemy.orm import Session,selectinload
 import hashlib
 
@@ -57,6 +58,15 @@ def get_current_user(
         )
 
     return db.get(UserS, user_session.user_id)
+
+
+def make_report(user_id, db,rtype, **kwrg):
+    if rtype==1:
+        return reportm.Monthly(user_id,db, **kwrg)
+    elif rtype==2:
+        return reportm.Annual(user_id,db,**kwrg)
+    elif rtype==3:
+        return reportm.Net(user_id,db,**kwrg)
 #*************************************
 #               REPORT               *
 #*************************************
@@ -65,13 +75,13 @@ def get_current_user(
 @app.get("/api/monthlychart")
 def get_monthly_chart(request:fastapi.Request,
           months: str = fastapi.Query(...),
-          user: UserS = fastapi.Depends(get_current_user)):
+          user: UserS = fastapi.Depends(get_current_user),
+          db: Session = fastapi.Depends(get_db)):
     month_num= int(months)
     if not user:
         return fronts.TemplateResponse(request,"main.html", {"request":request, "error": "no users logged in"})
     print(user.Ecategories)
-    muser = User(user.first,user.last,user.username,user.password,user.net_worth,[],user.Ecategories,user.Icategories)
-    report = muser.make_report(1,month=month_num)
+    report = make_report(user.id,db,1,month=month_num)
     return fronts.TemplateResponse(
     request,
     "report.html",
@@ -89,18 +99,18 @@ def get_monthly_chart(request:fastapi.Request,
             full_html=False,
             include_plotlyjs=False
         ),
-        "user": muser
+        "user": user
     }
 )
 @app.get("/api/annualchart")
 def get_annual_chart(request:fastapi.Request,
           year: str = fastapi.Query(...),
-          user: UserS = fastapi.Depends(get_current_user)):
+          user: UserS = fastapi.Depends(get_current_user),
+          db: Session = fastapi.Depends(get_db)):
     year_num= int(year)
     if not user:
             return fronts.TemplateResponse(request,"main.html", {"request":request, "error": "no users logged in"})
-    muser = User(user.first,user.last,user.username,user.password,user.net_worth,[],user.Ecategories,user.Icategories)
-    report = muser.make_report(2,year=year_num)
+    report = make_report(user.id,db,2,year=year_num)
     return fronts.TemplateResponse(
     request,
     "report.html",
@@ -118,18 +128,18 @@ def get_annual_chart(request:fastapi.Request,
             full_html=False,
             include_plotlyjs=False
         ),
-        "user": muser
+        "user": user
     }
 )
 @app.get("/api/netchart")
 def get_net_chart(request:fastapi.Request,
           date: str = fastapi.Query(...),
-          user: UserS = fastapi.Depends(get_current_user)):
+          user: UserS = fastapi.Depends(get_current_user),
+          db: Session = fastapi.Depends(get_db)):
     if not user:
             return fronts.TemplateResponse(request,"main.html", {"request":request, "error": "no users logged in"})
     gdate = util.date_convertor(date)
-    muser = User(user.first,user.last,user.username,user.password,user.net_worth,[],user.Ecategories,user.Icategories)
-    report = muser.make_report(3,date=gdate,net_worth=user.net_worth)
+    report = make_report(user.id,db,3,date=gdate,net_worth=user.net_worth)
     return fronts.TemplateResponse(
     request,
     "report.html",
@@ -139,7 +149,7 @@ def get_net_chart(request:fastapi.Request,
             full_html=False,
             include_plotlyjs=True
         ),
-        "user":muser
+        "user":user
     }
 )
 

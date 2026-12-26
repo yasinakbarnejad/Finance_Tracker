@@ -1,13 +1,21 @@
 import plotly.express as px
 import pandas as pd
 from datetime import date as dt
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from app.models import TransactionS
+from app.database import engine
+
 class Report:
     @staticmethod
-    def read_file(address):
-        return pd.read_csv(address)
+    def read_file(user_id : int, db:Session):
+        stmt = select(TransactionS).where(TransactionS.user_id == user_id)
+        df = pd.read_sql(stmt, engine)
+        return df
 class Monthly(Report):
-    def __init__(self, month, address):
-        df = self.read_file(address)
+    def __init__(self, user_id, db, month):
+        df = self.read_file(user_id,db)
+        print(df)
         self.first = self.style_fig(self.compare_chart(df, month))
         self.second = self.style_fig(self.expense_pie(df, month))
         self.third = self.style_fig(self.income_pie(df, month))
@@ -24,7 +32,7 @@ class Monthly(Report):
     @staticmethod
     def compare_chart(df:pd.DataFrame, month):
         filtered_income = df[(df["type"]==1) & (df["month"]==month)]
-        filtered_expense = df[(df["type"]==-1) & (df["month"]==month)] 
+        filtered_expense = df[(df["type"]==0) & (df["month"]==month)] 
         income = filtered_income["amount"].sum()
         expense = filtered_expense["amount"].sum()
         df = pd.DataFrame({
@@ -40,7 +48,7 @@ class Monthly(Report):
         return fig
     @staticmethod
     def expense_pie(df:pd.DataFrame, month):
-        filtered = df[(df["type"]==-1) & (df["month"]==month)] 
+        filtered = df[(df["type"]==0) & (df["month"]==month)] 
         final = filtered[["category","amount"]]
         df_grouped = final.groupby('category', as_index=False)['amount'].sum()
         return px.pie(df_grouped, values='amount', names='category')
@@ -51,8 +59,9 @@ class Monthly(Report):
         df_grouped = final.groupby('category', as_index=False)['amount'].sum()
         return px.pie(df_grouped, values='amount', names='category')
 class Annual(Report):
-    def __init__(self, year, address):
-        df = self.read_file(address)
+    def __init__(self,user_id,db, year):
+        df = self.read_file(user_id,db)
+        print(df)
         self.first = self.style_fig(self.compare_chart(df, year))
         self.second = self.style_fig(self.expense_pie(df, year))
         self.third = self.style_fig(self.income_pie(df, year))
@@ -74,14 +83,14 @@ class Annual(Report):
         return px.pie(df_grouped, values='amount', names='category')
     @staticmethod
     def expense_pie(df:pd.DataFrame, year):
-            filtered = df[(df["type"]==-1) & (df["year"]==year)] 
+            filtered = df[(df["type"]==0) & (df["year"]==year)] 
             final = filtered[["category","amount"]]
             df_grouped = final.groupby('category', as_index=False)['amount'].sum()
             return px.pie(df_grouped, values='amount', names='category')
     @staticmethod
     def compare_chart(df:pd.DataFrame, year):
         filtered_income = df[(df["type"]==1) & (df["year"]==year)]
-        filtered_expense = df[(df["type"]==-1) & (df["year"]==year)] 
+        filtered_expense = df[(df["type"]==0) & (df["year"]==year)] 
         income = filtered_income["amount"].sum()
         expense = filtered_expense["amount"].sum()
         df = pd.DataFrame({
@@ -96,9 +105,9 @@ class Annual(Report):
         )
         return fig
 class Net(Report):
-    def __init__(self,address, date,net_worth):
-        df = self.read_file(address)
-        df = df[df["date"]>=str(date)]
+    def __init__(self,user_id,db, date,net_worth):
+        df = self.read_file(user_id,db)
+        df = df[df["date"]>=date]
         df = df.assign(change= -df["amount"] *df["type"])
         df = pd.DataFrame(df.groupby(["date"],as_index=False)["change"].sum())
 

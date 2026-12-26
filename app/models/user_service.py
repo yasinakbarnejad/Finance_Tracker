@@ -96,11 +96,6 @@ class User:
         old_dict["users"] = users
         with open(User.address, "w") as f:
             json.dump(old_dict,f, indent=4)
-    def make_report(self, rtype, **kwrg):
-        if rtype==1:
-            return report.Monthly(address=self.db_address,**kwrg)
-        elif rtype==2:
-            return report.Annual(address=self.db_address,**kwrg)
-        elif rtype==3:
-            return report.Net(address=self.db_address,**kwrg)
+    
+
 
