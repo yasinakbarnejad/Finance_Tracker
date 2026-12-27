@@ -1,20 +1,15 @@
-from operator import ge
-
 import fastapi
-from datetime import datetime, timezone,timedelta
-from app.database import base, engine, get_db
+from datetime import datetime, timezone
+from app.database import get_db
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse, RedirectResponse , JSONResponse
-import uvicorn
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import select, or_
-from fastapi.encoders import jsonable_encoder
 from fastapi.staticfiles import StaticFiles
 import app.util as util
-from app.models.investment import Investment
 from app.models import *
 import os
 import app.report as reportm
-from sqlalchemy.orm import Session,selectinload
+from sqlalchemy.orm import Session
 import hashlib
 
 fronts = Jinja2Templates(directory="app/fronts")
@@ -23,7 +18,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 os.makedirs("app/data/trans", exist_ok=True)
 
 #*****************************************
-#                    HELPERS             *
+#                HELPERS                 *
 #*****************************************
 def available(session, user, type_):
     return session.query(Category).filter(
@@ -56,7 +51,7 @@ def get_current_user(
             detail="Invalid or expired session"
         )
 
-    return db.get(UserS, user_session.user_id)
+    return db.get(User, user_session.user_id)
 
 
 def make_report(user_id, db,rtype, **kwrg):
@@ -74,7 +69,7 @@ def make_report(user_id, db,rtype, **kwrg):
 @app.get("/api/monthlychart")
 def get_monthly_chart(request:fastapi.Request,
           months: str = fastapi.Query(...),
-          user: UserS = fastapi.Depends(get_current_user),
+          user: User = fastapi.Depends(get_current_user),
           db: Session = fastapi.Depends(get_db)):
     month_num= int(months)
     if not user:
@@ -103,7 +98,7 @@ def get_monthly_chart(request:fastapi.Request,
 @app.get("/api/annualchart")
 def get_annual_chart(request:fastapi.Request,
           year: str = fastapi.Query(...),
-          user: UserS = fastapi.Depends(get_current_user),
+          user: User = fastapi.Depends(get_current_user),
           db: Session = fastapi.Depends(get_db)):
     year_num= int(year)
     if not user:
@@ -132,7 +127,7 @@ def get_annual_chart(request:fastapi.Request,
 @app.get("/api/netchart")
 def get_net_chart(request:fastapi.Request,
           date: str = fastapi.Query(...),
-          user: UserS = fastapi.Depends(get_current_user),
+          user: User = fastapi.Depends(get_current_user),
           db: Session = fastapi.Depends(get_db)):
     if not user:
             return fronts.TemplateResponse(request,"main.html", {"request":request, "error": "no users logged in"})
@@ -155,7 +150,7 @@ def get_net_chart(request:fastapi.Request,
 def select_report_type(
     request:fastapi.Request,
     type: str= fastapi.Form(...),
-    user: UserS = fastapi.Depends(get_current_user)):
+    user: User = fastapi.Depends(get_current_user)):
     if not type:
         type_num = -1
     else:
@@ -173,7 +168,7 @@ def home(request: fastapi.Request):
     })
 @app.get("/home")
 def main(request: fastapi.Request,
-         user: UserS = fastapi.Depends(get_current_user),
+         user: User = fastapi.Depends(get_current_user),
          db: Session = fastapi.Depends(get_db)):
     return fronts.TemplateResponse(request,"main.html",
     {
@@ -184,14 +179,14 @@ def main(request: fastapi.Request,
     })
 
 @app.get("/contact", response_class=HTMLResponse)
-def contact_page(request: fastapi.Request, error: str | None = None,user: UserS = fastapi.Depends(get_current_user)):
+def contact_page(request: fastapi.Request, error: str | None = None,user: User = fastapi.Depends(get_current_user)):
     return fronts.TemplateResponse(request,"contactus.html",
     {
         "request" : request,
         "user" : user
     })
 @app.get("/report", response_class=HTMLResponse)
-def report_page(request: fastapi.Request, error: str | None = None,user: UserS = fastapi.Depends(get_current_user)):
+def report_page(request: fastapi.Request, error: str | None = None,user: User = fastapi.Depends(get_current_user)):
     return fronts.TemplateResponse(request,"report.html",
     {
         "request" : request,
@@ -204,7 +199,7 @@ def login_page(request: fastapi.Request, error: str | None = None):
         request,"login.html", {"user": None, "error": error}
     )
 @app.get("/investment", response_class=HTMLResponse)
-def investment_page(request: fastapi.Request, error: str | None = None,user: UserS = fastapi.Depends(get_current_user)):
+def investment_page(request: fastapi.Request, error: str | None = None,user: User = fastapi.Depends(get_current_user)):
     return fronts.TemplateResponse(
         request,"investment.html", {"request":request,"user": user,"error":error}
     )  
@@ -215,7 +210,7 @@ def signup_page(request: fastapi.Request, error: str | None = None):
     )
 @app.get("/setting", response_class=HTMLResponse)
 def setting_page(request: fastapi.Request, error: str | None = None,
-                 user: UserS = fastapi.Depends(get_current_user),
+                 user: User = fastapi.Depends(get_current_user),
                  db : Session = fastapi.Depends(get_db)):
     return fronts.TemplateResponse(
         request,"setting.html", {"user": user, "error": error,
@@ -230,7 +225,7 @@ def setting_page(request: fastapi.Request, error: str | None = None,
 def search(
     request: fastapi.Request,
     investment: str = fastapi.Form(...),
-    user: UserS = fastapi.Depends(get_current_user),
+    user: User = fastapi.Depends(get_current_user),
     db: Session= fastapi.Depends(get_db)
 ):
     limit = 10
@@ -247,11 +242,11 @@ def search(
     resualt = []
     for investment_block in matches:
         invest= next((invest for invest in user.investments if investment_block.id==invest.asset_id),None)
-        bought = Investment(investment_block.id,investment_block.name)
+        bought = InvestmentResponse(investment_block.id,investment_block.name)
         price_query = select(InvestmentPrice).where(InvestmentPrice.asset_id==investment_block.id)
         price = db.scalars(price_query).one_or_none().price
         if invest!=None:
-            bought = Investment(investment_block.id,investment_block.name,invest.quantity,True,price*invest.quantity,invest.quantity*invest.purchase_price)
+            bought = InvestmentResponse(investment_block.id,investment_block.name,invest.quantity,True,price*invest.quantity,invest.quantity*invest.purchase_price)
         bought.price = price
         resualt.append(bought)
     return  fronts.TemplateResponse(request,"investment.html", {
@@ -267,14 +262,14 @@ def trade(request:fastapi.Request,
           quantity: int = fastapi.Form(...),
           action: int = fastapi.Form(...),
           db: Session = fastapi.Depends(get_db),
-          user: UserS = fastapi.Depends(get_current_user)):
+          user: User = fastapi.Depends(get_current_user)):
     investment:InvestmentHolding = next((item for item in user.investments if item.asset_id == id),None)
     price_query = select(InvestmentPrice).where(InvestmentPrice.asset_id== id)
     price = db.scalars(price_query).one_or_none().price 
     month, year = util.get_jdate()
     if investment:
         if(action==1):
-            user.transactions.append(TransactionS(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
+            user.transactions.append(Transaction(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
             user.net_worth-= price*quantity
             investment.purchase_price = (investment.purchase_price*investment.quantity + price*quantity)/(investment.quantity+quantity)
             investment.quantity+=quantity
@@ -283,13 +278,13 @@ def trade(request:fastapi.Request,
             return fronts.TemplateResponse(
                 request,"investment.html", {"user": user, "error": "not enough stocks"})
         else:
-            user.transactions.append(TransactionS(category="investment",amount=price*quantity,type=1,date=datetime.today(),month=month,year=year))
+            user.transactions.append(Transaction(category="investment",amount=price*quantity,type=1,date=datetime.today(),month=month,year=year))
             user.net_worth+=price*quantity
             investment.quantity-=quantity
             db.commit()
     else:
         if(action==1):
-            user.transactions.append(TransactionS(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
+            user.transactions.append(Transaction(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
             user.net_worth-=price*quantity
             db.commit()
         else:
@@ -310,7 +305,7 @@ def trade(request:fastapi.Request,
 def save(request:fastapi.Request,
           ctype: int = fastapi.Form(...),
           category: str = fastapi.Form(...),
-          db: Session = fastapi.Depends(get_db),user: UserS = fastapi.Depends(get_current_user)):
+          db: Session = fastapi.Depends(get_db),user: User = fastapi.Depends(get_current_user)):
     type_cast = {1:"income",0:"expense"}
     user.categories.append(Category(name=category,type=type_cast[ctype]))
     db.commit()
@@ -323,12 +318,12 @@ def income(request:fastapi.Request,
           category: str = fastapi.Form(...),
           date: str = fastapi.Form(...),
           db: Session= fastapi.Depends(get_db),
-          user: UserS = fastapi.Depends(get_current_user)):
+          user: User = fastapi.Depends(get_current_user)):
     
     year, month, day = map(int, date.split("/"))
     gregorian_date = util.date_convertor(date)
     try:
-        new_trans = TransactionS(amount=amount,category=category,type=1, date=gregorian_date, month=month,year=year)
+        new_trans = Transaction(amount=amount,category=category,type=1, date=gregorian_date, month=month,year=year)
     except Exception as e:
         return fronts.TemplateResponse(request,"main.html", {"request":request, "error":repr(e)})
     
@@ -344,12 +339,12 @@ def expense(request:fastapi.Request,
           category: str = fastapi.Form(...),
           date: str = fastapi.Form(...),
           db: Session = fastapi.Depends(get_db),
-          user: UserS = fastapi.Depends(get_current_user)):
+          user: User = fastapi.Depends(get_current_user)):
     
     year, month, _ = map(int, date.split("/"))
     gregorian_date = util.date_convertor(date)
     try:
-        new_trans = TransactionS(amount=amount,category=category,type=0, date=gregorian_date, month=month,year=year)
+        new_trans = Transaction(amount=amount,category=category,type=0, date=gregorian_date, month=month,year=year)
     except Exception as e:
         return fronts.TemplateResponse(request,"main.html", {"request":request, "error":repr(e)})
     if not user:
@@ -368,10 +363,10 @@ def login(request:fastapi.Request,
           username: str = fastapi.Form(...),
           password: str = fastapi.Form(...),
           db:Session= fastapi.Depends(get_db),
-          user: UserS = fastapi.Depends(get_current_user)):
+          user: User = fastapi.Depends(get_current_user)):
     if (not username or not password):
         return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"invalid input"})
-    stmt = select(UserS).where(UserS.username==username)
+    stmt = select(User).where(User.username==username)
     if not user:
         return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"user is not found"})
     if user.password != password:
@@ -402,12 +397,12 @@ def signup(request:fastapi.Request,
         return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"your net worth cant be negative"})
     if password != repassword:
             return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"passwords dont match"})
-    stmt = select(UserS).where(UserS.username==username)
+    stmt = select(User).where(User.username==username)
     user = db.scalars(stmt).one_or_none()
     if user:
         return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"user already exists"})
     
-    db.add(user:=UserS(first=fname,last=sname,username=username,password=password,net_worth=net_worth,last_login=datetime.today().date()))
+    db.add(user:=User(first=fname,last=sname,username=username,password=password,net_worth=net_worth,last_login=datetime.today().date()))
     db.commit()
     db.refresh(user)
     return RedirectResponse("/home", status_code=303)

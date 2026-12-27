@@ -1,35 +1,28 @@
+from sqlalchemy import Integer, DATE,BigInteger
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import ForeignKey, Integer, String
+
+from app.base import base
 from datetime import datetime
-import csv
-import pandas as pd
-class Transaction:
-    def __init__(self,amount,category, type,date:datetime, month, year):
-        self.date = date
-        self.get_amount(amount)
-        #wheter its expense or income
-        self.get_type(type)
-        self.category = category
-        self.month = month
-        self.year = year
-    def get_amount(self,amount):
-        if amount>0:
-            self.amount = amount
-        else:
-            raise ValueError()
-    def get_type(self,type):
-        if not(type==1 or type==0):
-            raise ValueError()
-        else:
-            self.type =type
-    def add_to_file(self, address):
-        dictionary = {"type": self.type, "amount": self.amount,"year":self.year, "month":self.month,"date":self.date, "category": self.category}
-        try:
-            with open(address,"r",newline='') as file:
-                row_count = sum(1 for _ in file)
-                dictionary["id"]= row_count
-        except FileNotFoundError:
-            dictionary["id"]= 0
-        with open(address, "a",newline='') as file:
-            writer = csv.DictWriter(file, fieldnames=dictionary.keys())
-            if dictionary["id"]==0:
-                writer.writeheader()
-            writer.writerow(dictionary)
+
+class Transaction(base):
+    __tablename__ = "transaction"
+
+    id : Mapped[int] = mapped_column(primary_key=True)
+
+    user_id : Mapped[int] = mapped_column(ForeignKey("users.id"))
+
+    date : Mapped[datetime] = mapped_column(DATE,nullable=False)
+    amount : Mapped[int] = mapped_column(BigInteger,nullable=False)
+    
+    category : Mapped[str] = mapped_column(String(120),nullable=False)
+
+    type : Mapped[int] = mapped_column(Integer)
+
+    month: Mapped[int] = mapped_column(Integer)
+    year: Mapped[int] = mapped_column(Integer)
+
+    def __repr__(self):
+        return f"id : {self.id}, user_id : {self.user_id}, {self.type}{self.amount}"
+
+
