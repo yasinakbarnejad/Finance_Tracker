@@ -3,13 +3,13 @@ import pandas as pd
 from datetime import date as dt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.models import TransactionS
+from app.models import Transaction
 from app.database import engine
 
 class Report:
     @staticmethod
     def read_file(user_id : int, db:Session):
-        stmt = select(TransactionS).where(TransactionS.user_id == user_id)
+        stmt = select(Transaction).where(Transaction.user_id == user_id)
         df = pd.read_sql(stmt, engine)
         return df
 class Monthly(Report):

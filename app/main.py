@@ -11,6 +11,8 @@ import os
 import app.report as reportm
 from sqlalchemy.orm import Session
 import hashlib
+import bcrypt
+from sqlalchemy.exc import IntegrityError
 
 fronts = Jinja2Templates(directory="app/fronts")
 app = fastapi.FastAPI()
@@ -25,34 +27,6 @@ def available(session, user, type_):
         Category.type == type_,
         or_(Category.user_id == user.id, Category.user_id.is_(None)),
     ).order_by(Category.user_id.nulls_first(), Category.name).all()
-
-def get_current_user(
-    request: fastapi.Request,
-    db: Session = fastapi.Depends(get_db)
-):
-    token = request.cookies.get("session_id")
-    if not token:
-        #raise fastapi.HTTPException(
-        #    status_code=401,
-        #    detail="Not authenticated"
-        #)
-        return None
-
-    token_hash = hashlib.sha256(
-        token.encode()
-    ).hexdigest()
-    stmt = select(UserSession).where(UserSession.token_hash == token_hash, UserSession.expires_at > datetime.now(timezone.utc))
-    user_session = db.execute(stmt).scalar()
-
-    if not user_session:
-        raise fastapi.HTTPException(
-            status_code=401,
-            
-            detail="Invalid or expired session"
-        )
-
-    return db.get(User, user_session.user_id)
-
 
 def make_report(user_id, db,rtype, **kwrg):
     if rtype==1:
@@ -354,56 +328,5 @@ def expense(request:fastapi.Request,
     db.commit()
     return RedirectResponse("/home",status_code=303)
 
-#****************
-#      AUTH     *
-#****************
-@app.post("/login")
-def login(request:fastapi.Request,
-          response:fastapi.Response,
-          username: str = fastapi.Form(...),
-          password: str = fastapi.Form(...),
-          db:Session= fastapi.Depends(get_db),
-          user: User = fastapi.Depends(get_current_user)):
-    if (not username or not password):
-        return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"invalid input"})
-    stmt = select(User).where(User.username==username)
-    if not user:
-        return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"user is not found"})
-    if user.password != password:
-        return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"password is wrong"})
-    token = util.create_session(db,user)
-    resp = RedirectResponse("/home", status_code=303)
-    resp.set_cookie(key="session_id",
-                        value=token,
-                        httponly=False,
-                        secure=False,#True for deployment
-                        samesite="lax",
-                        max_age=7 * 24 * 60 * 60
-                        )
-    return resp
 
-
-@app.post("/signup")
-def signup(request:fastapi.Request,
-          fname: str = fastapi.Form(...),
-          sname: str = fastapi.Form(...),
-          username: str = fastapi.Form(...),
-          repassword: str = fastapi.Form(...),
-          password: str = fastapi.Form(...),
-          net_worth: int = fastapi.Form(...),
-          db: Session= fastapi.Depends(get_db)):
-    
-    if (net_worth < 0):
-        return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"your net worth cant be negative"})
-    if password != repassword:
-            return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"passwords dont match"})
-    stmt = select(User).where(User.username==username)
-    user = db.scalars(stmt).one_or_none()
-    if user:
-        return fronts.TemplateResponse(request,"signup.html", {"request":request, "error":"user already exists"})
-    
-    db.add(user:=User(first=fname,last=sname,username=username,password=password,net_worth=net_worth,last_login=datetime.today().date()))
-    db.commit()
-    db.refresh(user)
-    return RedirectResponse("/home", status_code=303)
 

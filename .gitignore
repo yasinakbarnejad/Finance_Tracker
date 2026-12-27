@@ -27,3 +27,5 @@ app/node_modules
 Thumbs.db
 
 app/test.py
+# development phase
+app/shared

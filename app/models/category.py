@@ -16,7 +16,7 @@ class Category(base):
     type: Mapped[int] = mapped_column(String, nullable=False)      
     name: Mapped[int] = mapped_column(String, nullable=False)
 
-    user = relationship("UserS", back_populates="categories")
+    user = relationship("User", back_populates="categories")
 
     __table_args__ = (
         CheckConstraint("type IN ('expense','income')", name="ck_category_type"),
