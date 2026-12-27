@@ -1,3 +1,5 @@
+from operator import ge
+
 import fastapi
 from datetime import datetime, timezone,timedelta
 from app.database import base, engine, get_db
@@ -6,8 +8,6 @@ from fastapi.responses import HTMLResponse, RedirectResponse , JSONResponse
 import uvicorn
 from sqlalchemy import select, or_
 from fastapi.encoders import jsonable_encoder
-from app.models.user_service import User
-from app.models.transaction import Transaction
 from fastapi.staticfiles import StaticFiles
 import app.util as util
 from app.models.investment import Investment
@@ -36,7 +36,6 @@ def get_current_user(
     db: Session = fastapi.Depends(get_db)
 ):
     token = request.cookies.get("session_id")
-    print(request.cookies)
     if not token:
         #raise fastapi.HTTPException(
         #    status_code=401,
@@ -80,7 +79,6 @@ def get_monthly_chart(request:fastapi.Request,
     month_num= int(months)
     if not user:
         return fronts.TemplateResponse(request,"main.html", {"request":request, "error": "no users logged in"})
-    print(user.Ecategories)
     report = make_report(user.id,db,1,month=month_num)
     return fronts.TemplateResponse(
     request,
@@ -153,7 +151,20 @@ def get_net_chart(request:fastapi.Request,
     }
 )
 
+@app.post("/select", response_class=HTMLResponse,)
+def select_report_type(
+    request:fastapi.Request,
+    type: str= fastapi.Form(...),
+    user: UserS = fastapi.Depends(get_current_user)):
+    if not type:
+        type_num = -1
+    else:
+        type_num = int(type)
+    return fronts.TemplateResponse(request,"report.html", {"request":request, "user": user, "type" : type_num})
 
+#*********************
+#      GET PAGES     *
+#*********************
 @app.get("/" , response_class=HTMLResponse)
 def home(request: fastapi.Request):
     return fronts.TemplateResponse(request,"main.html",
@@ -164,7 +175,6 @@ def home(request: fastapi.Request):
 def main(request: fastapi.Request,
          user: UserS = fastapi.Depends(get_current_user),
          db: Session = fastapi.Depends(get_db)):
-    print(user)
     return fronts.TemplateResponse(request,"main.html",
     {
         "request" : request,
@@ -212,25 +222,20 @@ def setting_page(request: fastapi.Request, error: str | None = None,
                 "ecat" : available(db,user,"expense"),
                 "icat" : available(db,user,"income")}
     )
-@app.post("/select", response_class=HTMLResponse,)
-def select_report_type(
-    request:fastapi.Request,
-    type: str= fastapi.Form(...),
-    user: UserS = fastapi.Depends(get_current_user)):
-    if not type:
-        type_num = -1
-    else:
-        type_num = int(type)
-    return fronts.TemplateResponse(request,"report.html", {"request":request, "user": user, "type" : type_num})
+
+#*******************************
+#          INVESTMENT          *
+#*******************************
 @app.post("/investment/investments", response_class=HTMLResponse)
 def search(
     request: fastapi.Request,
     investment: str = fastapi.Form(...),
-    user: UserS = fastapi.Depends(get_current_user)
+    user: UserS = fastapi.Depends(get_current_user),
+    db: Session= fastapi.Depends(get_db)
 ):
-    Investment.fetch()
     limit = 10
-    matches = Investment.search_investment(investment)
+    stmt = select(InvestmentBase).where(InvestmentBase.name.contains(investment))
+    matches = db.scalars(stmt).all()
 
     if len(matches)>limit:
         return fronts.TemplateResponse(request,"investment.html", {
@@ -241,18 +246,66 @@ def search(
             })
     resualt = []
     for investment_block in matches:
-        bought= next((invest for invest in user.investments if investment_block["name"]==invest.name),None)
-        if bought==None:
-            bought = Investment(investment_block["name"])
-        bought.find_price(investment_block.get("cancelNav",-1))
+        invest= next((invest for invest in user.investments if investment_block.id==invest.asset_id),None)
+        bought = Investment(investment_block.id,investment_block.name)
+        price_query = select(InvestmentPrice).where(InvestmentPrice.asset_id==investment_block.id)
+        price = db.scalars(price_query).one_or_none().price
+        if invest!=None:
+            bought = Investment(investment_block.id,investment_block.name,invest.quantity,True,price*invest.quantity,invest.quantity*invest.purchase_price)
+        bought.price = price
         resualt.append(bought)
-    print(resualt)
     return  fronts.TemplateResponse(request,"investment.html", {
                 "request":request,
                 "user":user,
                 "error": "",
                 "investments":resualt
                 })
+
+@app.post("/trade")
+def trade(request:fastapi.Request,
+          id: int = fastapi.Form(...),
+          quantity: int = fastapi.Form(...),
+          action: int = fastapi.Form(...),
+          db: Session = fastapi.Depends(get_db),
+          user: UserS = fastapi.Depends(get_current_user)):
+    investment:InvestmentHolding = next((item for item in user.investments if item.asset_id == id),None)
+    price_query = select(InvestmentPrice).where(InvestmentPrice.asset_id== id)
+    price = db.scalars(price_query).one_or_none().price 
+    month, year = util.get_jdate()
+    if investment:
+        if(action==1):
+            user.transactions.append(TransactionS(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
+            user.net_worth-= price*quantity
+            investment.purchase_price = (investment.purchase_price*investment.quantity + price*quantity)/(investment.quantity+quantity)
+            investment.quantity+=quantity
+            db.commit()
+        elif (investment.quantity<quantity):
+            return fronts.TemplateResponse(
+                request,"investment.html", {"user": user, "error": "not enough stocks"})
+        else:
+            user.transactions.append(TransactionS(category="investment",amount=price*quantity,type=1,date=datetime.today(),month=month,year=year))
+            user.net_worth+=price*quantity
+            investment.quantity-=quantity
+            db.commit()
+    else:
+        if(action==1):
+            user.transactions.append(TransactionS(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
+            user.net_worth-=price*quantity
+            db.commit()
+        else:
+            return fronts.TemplateResponse(
+                request,"investment.html", {"user": user, "error": "not enough stocks"})
+              
+        user.investments.append(InvestmentHolding(asset_id= id,user_id = user.id, quantity=quantity,purchase_price=price))
+        db.commit()
+    return fronts.TemplateResponse(
+        request,"main.html", {"user": user, "error": ""}
+    )   
+
+#*****************
+#    CATEGORY    *
+#*****************
+
 @app.post("/save")
 def save(request:fastapi.Request,
           ctype: int = fastapi.Form(...),
@@ -262,47 +315,8 @@ def save(request:fastapi.Request,
     user.categories.append(Category(name=category,type=type_cast[ctype]))
     db.commit()
     return RedirectResponse("/setting", status_code=303)
-@app.post("/trade")
-def trade(request:fastapi.Request,
-          amount: int = fastapi.Form(...),
-          name: str = fastapi.Form(...),
-          action: int = fastapi.Form(...),
-          db: Session = fastapi.Depends(get_db)):
-    investment = next((item for item in main_user.investments if item.name==name),None)
-    if investment:
-        if(action==1):
-            investment.buy(amount,investment.price)
-        elif (investment.stocks<amount):
-            return fronts.TemplateResponse(
-                request,"investment.html", {"user": main_user, "error": "not enough stocks"})
-        else:
-            investment.sell(amount,investment.price)
-    
-    else:
-        investment = Investment(name)
-        matches = Investment.search_investment(name)
-        investment_block = matches[0]
-        investment.find_price(investment_block.get("cancelNav",-1))
-        if(action==1):
-            investment.buy(amount,investment.price)
-        else:
-            return fronts.TemplateResponse(
-                request,"investment.html", {"user": main_user, "error": "not enough stocks"})
-              
-        main_user.investments.append(investment)
-    stmt = select(UserS).where(UserS.id == main_user.id)
-    user = db.execute(stmt).scalar()
-    month, year = util.get_jdate()
-    user.transactions.append(TransactionS(amount=amount*investment.price,type=1-action,category="investment",date=datetime.date.today()),month=month,year=year)
-    if action==1:
-        user.net_worth+=amount*investment.price
-    else:
-        user.net_worth-=amount*investment.price
-    db.commit()
-    db.refresh(user)
-    return fronts.TemplateResponse(
-        request,"main.html", {"user": user, "error": ""}
-    )   
+
+
 @app.post("/income")
 def income(request:fastapi.Request,
           amount: int = fastapi.Form(...),
@@ -344,6 +358,10 @@ def expense(request:fastapi.Request,
     user.net_worth-=amount
     db.commit()
     return RedirectResponse("/home",status_code=303)
+
+#****************
+#      AUTH     *
+#****************
 @app.post("/login")
 def login(request:fastapi.Request,
           response:fastapi.Response,
@@ -367,8 +385,6 @@ def login(request:fastapi.Request,
                         samesite="lax",
                         max_age=7 * 24 * 60 * 60
                         )
-    print(response)
-
     return resp
 
 

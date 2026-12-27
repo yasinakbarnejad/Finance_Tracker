@@ -4,8 +4,9 @@ from datetime import date
 class Investment:
 
     date = None
-    def __init__(self,name,stocks=0,bought=False,value=0,spent=0,):
+    def __init__(self,asset_id,name,stocks=0,bought=False,value=0,spent=0,):
         self.stocks = stocks
+        self.id = asset_id
         self.bought = bought
         self.value = value
         self.spent = spent

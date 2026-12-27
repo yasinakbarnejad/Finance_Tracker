@@ -4,7 +4,6 @@ from sqlalchemy import String, BigInteger, DATE
 from app.base import base
 from datetime import date
 
-
 class UserS(base):
     __tablename__ = "users"
 
@@ -19,7 +18,8 @@ class UserS(base):
     
     last_login : Mapped[date] = mapped_column(DATE,nullable=True)
 
-    transactions : Mapped[list["TransactionS"]] = relationship()
+    transactions : Mapped[list["TransactionS"]] = relationship("TransactionS")
+    investments : Mapped[list["InvestmentHolding"]] = relationship("InvestmentHolding")
 
     categories = relationship(
         "Category",

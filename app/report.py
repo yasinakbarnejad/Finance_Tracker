@@ -15,7 +15,6 @@ class Report:
 class Monthly(Report):
     def __init__(self, user_id, db, month):
         df = self.read_file(user_id,db)
-        print(df)
         self.first = self.style_fig(self.compare_chart(df, month))
         self.second = self.style_fig(self.expense_pie(df, month))
         self.third = self.style_fig(self.income_pie(df, month))
@@ -61,7 +60,6 @@ class Monthly(Report):
 class Annual(Report):
     def __init__(self,user_id,db, year):
         df = self.read_file(user_id,db)
-        print(df)
         self.first = self.style_fig(self.compare_chart(df, year))
         self.second = self.style_fig(self.expense_pie(df, year))
         self.third = self.style_fig(self.income_pie(df, year))
