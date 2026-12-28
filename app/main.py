@@ -227,46 +227,7 @@ def search(
                 "investments":resualt
                 })
 
-@app.post("/trade")
-def trade(request:fastapi.Request,
-          id: int = fastapi.Form(...),
-          quantity: int = fastapi.Form(...),
-          action: int = fastapi.Form(...),
-          db: Session = fastapi.Depends(get_db),
-          user= fastapi.Depends(require_user)):
-    investment:InvestmentHolding = next((item for item in user.investments if item.asset_id == id),None)
-    price_query = select(InvestmentPrice).where(InvestmentPrice.asset_id== id)
-    price = db.scalars(price_query).one_or_none().price 
-    month, year = util.get_jdate()
-    if investment:
-        if(action==1):
-            user.transactions.append(Transaction(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
-            user.net_worth-= price*quantity
-            investment.purchase_price = (investment.purchase_price*investment.quantity + price*quantity)/(investment.quantity+quantity)
-            investment.quantity+=quantity
-            db.commit()
-        elif (investment.quantity<quantity):
-            return fronts.TemplateResponse(
-                request,"investment.html", {"user": user, "error": "not enough stocks"})
-        else:
-            user.transactions.append(Transaction(category="investment",amount=price*quantity,type=1,date=datetime.today(),month=month,year=year))
-            user.net_worth+=price*quantity
-            investment.quantity-=quantity
-            db.commit()
-    else:
-        if(action==1):
-            user.transactions.append(Transaction(category="investment",amount=price*quantity,type=0,date=datetime.today(),month=month,year=year))
-            user.net_worth-=price*quantity
-            db.commit()
-        else:
-            return fronts.TemplateResponse(
-                request,"investment.html", {"user": user, "error": "not enough stocks"})
-              
-        user.investments.append(InvestmentHolding(asset_id= id,user_id = user.id, quantity=quantity,purchase_price=price))
-        db.commit()
-    return fronts.TemplateResponse(
-        request,"main.html", {"user": user, "error": ""}
-    )   
+   
 
 #*****************
 #    CATEGORY    *

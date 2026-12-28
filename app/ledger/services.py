@@ -1,7 +1,8 @@
 import jdatetime
-from enum import IntEnum
 from sqlalchemy.orm import Session
+from app.account.models import User
 from app.ledger.models import Transaction
+from app.ledger.schemas import Kind
 
 #date methods
 
@@ -10,13 +11,7 @@ def date_convertor(jdate:str)->dict:
     jalali_date = jdatetime.date(year, month, day)
     return {"date":jalali_date.togregorian(),"month":month,"year":year}
 
-def get_jdate()->tuple[int,int]:
-    return  jdatetime.date.today().month, jdatetime.date.today().year
-
 #transaction methods
-class Kind(IntEnum):
-    OUT = 0     
-    IN  = 1     
 
 def delta(kind: Kind, amount: int) -> int:
     return amount if kind == Kind.IN else -amount
