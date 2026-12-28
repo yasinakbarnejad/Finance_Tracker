@@ -3,8 +3,8 @@ import pandas as pd
 from datetime import date as dt
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.models import Transaction
 from app.database import engine
+from app.ledger.models import Transaction
 
 class Report:
     @staticmethod

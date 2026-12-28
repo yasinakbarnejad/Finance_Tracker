@@ -17,11 +17,11 @@
     <div class="panel stat"><dt>Balance (Toman)</dt><dd>{{ "{:,.0f}".format(user.net_worth) }}</dd></div>
 </dl>
 {% else %}
-<p class="alert" role="alert">Log in to add entries. <a href="/login">Log in</a> or <a href="/signup">create an account</a>.</p>
+<p class="alert" role="alert">Log in to add entries. <a href="/account/login">Log in</a> or <a href="/account/signup">create an account</a>.</p>
 {% endif %}
 
 <div class="entries">
-    <form class="panel entry-expense" action="/expense" method="post">
+    <form class="panel entry-expense" action="/ledger/expense" method="post">
         <h2>Add expense</h2>
         <div class="field">
             <label for="expense-amount">Amount (Toman)</label>
@@ -45,7 +45,7 @@
         <button class="btn btn-expense" type="submit">Add expense</button>
     </form>
 
-    <form class="panel entry-income" action="/income" method="post">
+    <form class="panel entry-income" action="/ledger/income" method="post">
         <h2>Add income</h2>
         <div class="field">
             <label for="income-amount">Amount (Toman)</label>

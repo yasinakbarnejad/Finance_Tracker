@@ -2,7 +2,7 @@ from venv import create
 
 from fastapi import Request, APIRouter, Form, Depends
 from sqlalchemy.orm import Session
-from app.account.services import authenticate, create_session, create_user, get_current_user, hash_password, set_session_cookie, sign_up_check
+from app.account.services import authenticate, create_session, create_user, set_session_cookie, sign_up_check
 from app.database import get_db
 from app.account.routes import *
 from fastapi.templating import Jinja2Templates
@@ -55,9 +55,8 @@ def signup(request: Request,
             {"request": request, "error": "username or email already taken"})
     
     token = create_session(db, user)
-    resp = RedirectResponse("/home", status_code=303)
-    resp.set_cookie("session_id", token, httponly=True, secure=False,
-                    samesite="strict", max_age=7*24*60*60)
+    resp = RedirectResponse("/home", 303)
+    set_session_cookie(resp, token)
     return resp
 @account.get("/login")
 def login_page(request: Request, error: str | None = None):

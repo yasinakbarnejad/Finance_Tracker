@@ -29,3 +29,10 @@ Thumbs.db
 app/test.py
 # development phase
 app/shared
+
+#tests
+tests
+assets
+report.html
+pytest.ini
+

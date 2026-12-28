@@ -24,8 +24,8 @@
             Log in again and you'll go straight back{% if next %} to <span class="gate-to">{{ next }}</span>{% endif %}.
         </p>
         <div class="gate-actions">
-            <a class="btn btn-solid btn-lg" href="/login{% if next %}?next={{ next | urlencode }}{% endif %}">Log in</a>
-            <a class="btn btn-ghost btn-lg" href="/signup">Create account</a>
+            <a class="btn btn-solid btn-lg" href="/account/login{% if next %}?next={{ next | urlencode }}{% endif %}">Log in</a>
+            <a class="btn btn-ghost btn-lg" href="/account/signup">Create account</a>
         </div>
         <p class="gate-hint">
             Nothing is stored in the browser — your balance, entries and categories stay on the server

@@ -14,6 +14,7 @@ import hashlib
 import bcrypt
 from app.account.services import require_user
 from app.account.routes import account
+from app.ledger.routes import ledger
 
 fronts = Jinja2Templates(directory="app/fronts")
 app = fastapi.FastAPI(version="2.0.0")
@@ -21,6 +22,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 os.makedirs("app/data/trans", exist_ok=True)
 #route connections
 app.include_router(account)
+app.include_router(ledger)
 
 #*****************************************
 #                HELPERS                 *
@@ -281,47 +283,7 @@ def save(request:fastapi.Request,
     return RedirectResponse("/setting", status_code=303)
 
 
-@app.post("/income")
-def income(request:fastapi.Request,
-          amount: int = fastapi.Form(...),
-          category: str = fastapi.Form(...),
-          date: str = fastapi.Form(...),
-          db: Session= fastapi.Depends(get_db),
-          user= fastapi.Depends(require_user)):
-    
-    year, month, day = map(int, date.split("/"))
-    gregorian_date = util.date_convertor(date)
-    try:
-        new_trans = Transaction(amount=amount,category=category,type=1, date=gregorian_date, month=month,year=year)
-    except Exception as e:
-        return fronts.TemplateResponse(request,"main.html", {"request":request, "error":repr(e)})
-    
-    if not user:
-        return fronts.TemplateResponse(request,"main.html", {"request":request, "error": "no users logged in"})
-    user.transactions.append(new_trans)
-    user.net_worth+=amount
-    db.commit()
-    return RedirectResponse("/home",status_code=303)
-@app.post("/expense")
-def expense(request:fastapi.Request,
-          amount: int = fastapi.Form(...),
-          category: str = fastapi.Form(...),
-          date: str = fastapi.Form(...),
-          db: Session = fastapi.Depends(get_db),
-          user= fastapi.Depends(require_user)):
-    
-    year, month, _ = map(int, date.split("/"))
-    gregorian_date = util.date_convertor(date)
-    try:
-        new_trans = Transaction(amount=amount,category=category,type=0, date=gregorian_date, month=month,year=year)
-    except Exception as e:
-        return fronts.TemplateResponse(request,"main.html", {"request":request, "error":repr(e)})
-    if not user:
-        return fronts.TemplateResponse(request,"main.html", {"request":request, "error": "no users logged in"})
-    user.transactions.append(new_trans)
-    user.net_worth-=amount
-    db.commit()
-    return RedirectResponse("/home",status_code=303)
+
 
 
 

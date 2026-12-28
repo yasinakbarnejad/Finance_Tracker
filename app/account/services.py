@@ -21,7 +21,10 @@ def hash_password(password: str) -> bytes:
     return hashed
 
 def verify_password(password: str, hashed: bytes) -> bool:
-    return bcrypt.checkpw(password.encode("utf-8"), hashed)
+    try:
+        return bcrypt.checkpw(password.encode(), hashed)
+    except (ValueError, TypeError):
+        return False
 
 #user methods
 def get_user_by_username(db: Session, username: str) -> User | None:
@@ -36,10 +39,12 @@ def authenticate(db: Session, username: str, password: str) -> User | None:
     db.commit()
     return user
 def sign_up_check(email:str,repassword:str,password:str,net_worth:int)-> bool:
-    if (net_worth < 0):
-            return False
+    if len(password.strip())<2 or len(password.strip())>28:
+        return False
+    if net_worth < 0:
+        return False
     if password != repassword:
-            return False
+        return False
     email_re = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     match = re.match(email_re,email)
     if match==None:
@@ -49,7 +54,6 @@ def sign_up_check(email:str,repassword:str,password:str,net_worth:int)-> bool:
 def create_user(db, *, username, email, password, net_worth=0, **profile) -> User:
 
     user = User(username=username, email=email,
-                password=password,
                 hashed=hash_password(password),
                 net_worth=net_worth,
                 last_login=datetime.now(timezone.utc).date(),
@@ -101,5 +105,5 @@ def get_current_user(
     return db.get(User, user_session.user_id)
 def require_user(user: User | None = Depends(get_current_user)) -> User:
     if user is None:
-        raise HTTPException(307, headers={"Location": "/login"})
+        raise HTTPException(307, headers={"Location": "/account/login"})
     return user
