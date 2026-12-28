@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.models as md
+from  app.account.models import User
 from app.base import base
 
 from collections.abc import Generator
@@ -19,7 +20,8 @@ if (not DB_URL):
 
 engine = create_engine(
     DB_URL,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    echo=True
 )
 
 SessionLocal = sessionmaker(
@@ -40,4 +42,3 @@ def get_db()->Generator[Session,None,None]:
         raise
     finally:
         db.close()
-init_db()

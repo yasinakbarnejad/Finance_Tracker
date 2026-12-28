@@ -4,7 +4,7 @@
 <section class="auth panel">
     <h1>Create account</h1>
     {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
-    <form action="/signup" method="post">
+    <form action="/account/signup" method="post">
         <div class="row">
             <div class="field">
                 <label for="fname">First name</label>
@@ -37,6 +37,6 @@
         </div>
         <button class="btn btn-solid btn-block" type="submit">Create account</button>
     </form>
-    <p class="aside">Already have an account? <a href="/login">Log in</a></p>
+    <p class="aside">Already have an account? <a href="/account/login">Log in</a></p>
 </section>
 {% endblock %}

@@ -3,7 +3,7 @@ from datetime import datetime, timezone, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi import Request, Response, Depends, HTTPException
-from app.models import User, UserSession
+from app.account.models import User, UserSession
 from app.database import get_db
 from app.shared import *
 
@@ -16,7 +16,9 @@ IS_PROD = False
 
 # password rules
 def hash_password(password: str) -> bytes:
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+    hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+    print(type(hashed))
+    return hashed
 
 def verify_password(password: str, hashed: bytes) -> bool:
     return bcrypt.checkpw(password.encode("utf-8"), hashed)
@@ -28,7 +30,7 @@ def get_user_by_username(db: Session, username: str) -> User | None:
 
 def authenticate(db: Session, username: str, password: str) -> User | None:
     user = get_user_by_username(db, username)
-    if user is None or not verify_password(password, user.password):
+    if user is None or not verify_password(password, user.hashed):
         return None
     user.last_login = datetime.now(timezone.utc).date()
     db.commit()
@@ -47,7 +49,8 @@ def sign_up_check(email:str,repassword:str,password:str,net_worth:int)-> bool:
 def create_user(db, *, username, email, password, net_worth=0, **profile) -> User:
 
     user = User(username=username, email=email,
-                password=hash_password(password),
+                password=password,
+                hashed=hash_password(password),
                 net_worth=net_worth,
                 last_login=datetime.now(timezone.utc).date(),
                 **profile)
@@ -55,7 +58,9 @@ def create_user(db, *, username, email, password, net_worth=0, **profile) -> Use
     db.commit()
     db.refresh(user)
     return user
+
 #session methods
+
 def create_session(db: Session, user: User) -> str:
     token = secrets.token_urlsafe(32)
     db.add(UserSession(
@@ -73,6 +78,8 @@ def set_session_cookie(resp: Response, token: str) -> None:
 
 def clear_session_cookie(resp: Response) -> None:
     resp.delete_cookie(COOKIE_NAME)
+
+#dependencies
 
 def get_current_user(
     request: Request,
