@@ -36,11 +36,9 @@ class InvestmentPrice(base):
 
     fetched_at : Mapped[datetime] = mapped_column(Date) 
 class InvestmentResponse:
-    def __init__(self,asset_id,name,stocks=0,bought=False,value=0,spent=0,):
+    def __init__(self,asset_id,name,stocks=0,spent=0,price=0):
         self.stocks = stocks
         self.id = asset_id
-        self.bought = bought
-        self.value = value
         self.spent = spent
         self.name = name
-        self.price = 0
+        self.price = price

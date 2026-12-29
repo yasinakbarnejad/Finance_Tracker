@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.account.services import require_user
 from app.ledger.services import date_convertor,record
-from app.ledger.schemas import Kind
+from app.account.schemas import Kind
 from fastapi.responses import  RedirectResponse
 
 ledger = APIRouter(

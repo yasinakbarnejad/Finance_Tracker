@@ -6,7 +6,7 @@
 {% if user %}
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
 <div class="settings">
-    <form class="panel" action="/save" method="post">
+    <form class="panel" action="/account/save" method="post">
         <h2>Add a category</h2>
         <div class="field">
             <label for="ctype">Type</label>
@@ -17,7 +17,7 @@
         </div>
         <div class="field">
             <label for="category">Category name</label>
-            <input type="text" id="category" name="category" required>
+            <input type="text" id="category" name="name" required>
         </div>
         <button class="btn btn-solid" type="submit">Add category</button>
     </form>
@@ -35,6 +35,6 @@
     </section>
 </div>
 {% else %}
-<p class="alert" role="alert">Log in to manage your categories. <a href="/login">Log in</a></p>
+<p class="alert" role="alert">Log in to manage your categories. <a href="/account/login">Log in</a></p>
 {% endif %}
 {% endblock %}

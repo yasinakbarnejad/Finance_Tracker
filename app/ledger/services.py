@@ -2,7 +2,7 @@ import jdatetime
 from sqlalchemy.orm import Session
 from app.account.models import User
 from app.ledger.models import Transaction
-from app.ledger.schemas import Kind
+from app.account.schemas import Kind
 
 #date methods
 

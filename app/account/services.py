@@ -1,9 +1,10 @@
 import bcrypt, hashlib, secrets, re
 from datetime import datetime, timezone, timedelta
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 from fastapi import Request, Response, Depends, HTTPException
-from app.account.models import User, UserSession
+from app.account.models import User, UserSession,Category
+from app.account.schemas import Kind
 from app.database import get_db
 from app.shared import *
 
@@ -50,6 +51,7 @@ def sign_up_check(email:str,repassword:str,password:str,net_worth:int)-> bool:
     if match==None:
         return False
     return True
+
     
 def create_user(db, *, username, email, password, net_worth=0, **profile) -> User:
 
@@ -107,3 +109,14 @@ def require_user(user: User | None = Depends(get_current_user)) -> User:
     if user is None:
         raise HTTPException(307, headers={"Location": "/account/login"})
     return user
+def available(session, user, type_):
+    return session.query(Category).filter(
+        Category.type == type_,
+        or_(Category.user_id == user.id, Category.user_id.is_(None)),
+    ).order_by(Category.user_id.nulls_first(), Category.name).all()
+
+
+def add_category(category:str,ctype:Kind,db:Session=Depends(get_db), user: User = Depends(require_user))->None:
+    type_cast = {1:"income",0:"expense"}
+    user.categories.append(Category(name=category,type=type_cast[ctype]))
+    db.commit()

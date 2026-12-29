@@ -1,12 +1,16 @@
+from fastapi import Depends
 import jdatetime
 from sqlalchemy.orm import Session
+from app.database import get_db
 from app.investment.schema import Action,TradeError
 from app.investment.models import InvestmentHolding,InvestmentBase,InvestmentPrice,InvestmentResponse
 from app.account.models import User
-from app.ledger.schemas import Kind
+from app.account.schemas import Kind
 from app.ledger.services import record
 from sqlalchemy import select
 from datetime import datetime,timezone
+
+SEARCH_LIMIT = 10
 #date method
 def get_jdate()->tuple[int,int]:
     return  jdatetime.date.today().month, jdatetime.date.today().year
@@ -17,14 +21,22 @@ def get_price(db: Session,asset_id: int)->InvestmentPrice:
         ).one_or_none()
     if price is None:
         raise TradeError("no price for this asset")
-    return price   
+    return price.price   
 def validate_investment(quantity:int,action:Action)->None:
     if quantity <= 0:
             raise TradeError("quantity must be positive")
     if action not in (Action.BUY, Action.SELL):
         raise TradeError("invalid action")
+def search_investment(db:Session,name:str)->list[InvestmentBase]:
+    limit = SEARCH_LIMIT
+    stmt = select(InvestmentBase).where(InvestmentBase.name.contains(name))
+    matches = list(db.scalars(stmt).all())
+    return matches[0:10]
+def make_investment_response(db:Session,id:int,name:str,*,quantity:int=0,spent:int=0)->InvestmentResponse:
+    return InvestmentResponse(id,name,quantity,spent,get_price(db,id))
+
 def execute(db: Session, user: User, *, asset_id: int,
-            quantity: int, action: Action) -> None:
+            quantity: int, action: Action) -> None:  
     validate_investment(quantity,action)
     price_row = get_price(db,asset_id)
     price = price_row.price
@@ -38,9 +50,7 @@ def execute(db: Session, user: User, *, asset_id: int,
             holding = InvestmentHolding(asset_id=asset_id, user_id=user.id,
                                         quantity=0, purchase_price=0)
             user.investments.append(holding)
-        holding.purchase_price = (
-            holding.purchase_price * holding.quantity + price * quantity
-        ) / (holding.quantity + quantity)
+        holding.purchase_price =(holding.purchase_price*holding.quantity + price * quantity)/(holding.quantity + quantity)
         holding.quantity += quantity
         record(db, user, kind=Kind.OUT, amount=price * quantity,
                       category="investment", date=now, **jdate)

@@ -23,7 +23,7 @@
         <dl>
             <dt>Price</dt><dd>{{ item.price }}</dd>
             <dt>Units held</dt><dd>{{ item.stocks }}</dd>
-            <dt>Value</dt><dd>{{ item.value }}</dd>
+            <dt>spent</dt><dd>{{ item.spent }}</dd>
         </dl>
         <form class="trade" method="POST" action="/trade">
             <input type="hidden" name="id" value="{{ item.id }}">

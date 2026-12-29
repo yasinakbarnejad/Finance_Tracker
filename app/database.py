@@ -3,8 +3,9 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-import app.models as md
-from  app.account.models import User, UserSession
+from app.account.models import *
+from app.investment.models import *
+from app.ledger.models import *
 from app.base import base
 
 from collections.abc import Generator
@@ -41,4 +42,3 @@ def get_db()->Generator[Session,None,None]:
         raise
     finally:
         db.close()
-init_db()

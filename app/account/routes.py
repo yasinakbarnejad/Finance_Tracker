@@ -2,7 +2,8 @@ from venv import create
 
 from fastapi import Request, APIRouter, Form, Depends
 from sqlalchemy.orm import Session
-from app.account.services import authenticate, create_session, create_user, set_session_cookie, sign_up_check
+from app.account.models import User
+from app.account.services import authenticate, create_session, create_user, set_session_cookie, sign_up_check, require_user,available,add_category
 from app.database import get_db
 from app.account.routes import *
 from fastapi.templating import Jinja2Templates
@@ -27,7 +28,7 @@ def login(request:Request,
     if user==None:
         return fronts.TemplateResponse(request,"login.html", {"request":request, "error":"invalid username or password"})
     token = create_session(db, user)
-    resp = RedirectResponse("/home", 303)
+    resp = RedirectResponse("/account", 303)
     set_session_cookie(resp, token)
     return resp
 
@@ -55,7 +56,7 @@ def signup(request: Request,
             {"request": request, "error": "username or email already taken"})
     
     token = create_session(db, user)
-    resp = RedirectResponse("/home", 303)
+    resp = RedirectResponse("/account", 303)
     set_session_cookie(resp, token)
     return resp
 @account.get("/login")
@@ -67,4 +68,35 @@ def login_page(request: Request, error: str | None = None):
 def signup_page(request: Request, error: str | None = None):
     return fronts.TemplateResponse(
         request,"signup.html", {"user": None, "error": error}
+    )
+
+@account.post("/save")
+def save(request:Request,
+          ctype: int = Form(...),
+          name: str = Form(...),
+          db: Session = Depends(get_db),user: User= Depends(require_user)):
+    add_category()
+    return RedirectResponse("/account/setting", status_code=303)
+
+@account.get("/")
+def main(request: Request,
+         user= Depends(require_user),
+         db: Session = Depends(get_db)):
+    
+    return fronts.TemplateResponse(request,"main.html",
+    {
+        "request" : request,
+        "user" : user,
+        "ecat" : available(db,user,"expense"),
+        "icat" : available(db,user,"income")
+    })
+
+@account.get("/setting")
+def setting_page(request: Request, error: str | None = None,
+                 user= Depends(require_user),
+                 db : Session = Depends(get_db)):
+    return fronts.TemplateResponse(
+        request,"setting.html", {"user": user, "error": error,
+                "ecat" : available(db,user,"expense"),
+                "icat" : available(db,user,"income")}
     )

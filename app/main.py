@@ -6,7 +6,6 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import select, or_
 from fastapi.staticfiles import StaticFiles
 import app.util as util
-from app.models import *
 import os
 import app.report as reportm
 from sqlalchemy.orm import Session
@@ -15,6 +14,7 @@ import bcrypt
 from app.account.services import require_user
 from app.account.routes import account
 from app.ledger.routes import ledger
+from app.investment.routes import trader
 
 fronts = Jinja2Templates(directory="app/fronts")
 app = fastapi.FastAPI(version="2.0.0")
@@ -23,15 +23,12 @@ os.makedirs("app/data/trans", exist_ok=True)
 #route connections
 app.include_router(account)
 app.include_router(ledger)
+app.include_router(trader)
 
 #*****************************************
 #                HELPERS                 *
 #*****************************************
-def available(session, user, type_):
-    return session.query(Category).filter(
-        Category.type == type_,
-        or_(Category.user_id == user.id, Category.user_id.is_(None)),
-    ).order_by(Category.user_id.nulls_first(), Category.name).all()
+
 
 def make_report(user_id, db,rtype, **kwrg):
     if rtype==1:
@@ -145,17 +142,7 @@ def home(request: fastapi.Request):
     {
         "response" : "success"
     })
-@app.get("/home")
-def main(request: fastapi.Request,
-         user= fastapi.Depends(require_user),
-         db: Session = fastapi.Depends(get_db)):
-    return fronts.TemplateResponse(request,"main.html",
-    {
-        "request" : request,
-        "user" : user,
-        "ecat" : available(db,user,"expense"),
-        "icat" : available(db,user,"income")
-    })
+
 
 @app.get("/contact", response_class=HTMLResponse)
 def contact_page(request: fastapi.Request, error: str | None = None,user= fastapi.Depends(require_user)):
@@ -173,59 +160,13 @@ def report_page(request: fastapi.Request, error: str | None = None,user= fastapi
         "type" : -1
     })
 
-@app.get("/investment", response_class=HTMLResponse)
-def investment_page(request: fastapi.Request, error: str | None = None,user= fastapi.Depends(require_user)):
-    return fronts.TemplateResponse(
-        request,"investment.html", {"request":request,"user": user,"error":error}
-    )  
 
-@app.get("/setting", response_class=HTMLResponse)
-def setting_page(request: fastapi.Request, error: str | None = None,
-                 user= fastapi.Depends(require_user),
-                 db : Session = fastapi.Depends(get_db)):
-    return fronts.TemplateResponse(
-        request,"setting.html", {"user": user, "error": error,
-                "ecat" : available(db,user,"expense"),
-                "icat" : available(db,user,"income")}
-    )
+
+
 
 #*******************************
 #          INVESTMENT          *
 #*******************************
-@app.post("/investment/investments", response_class=HTMLResponse)
-def search(
-    request: fastapi.Request,
-    investment: str = fastapi.Form(...),
-    user= fastapi.Depends(require_user),
-    db: Session= fastapi.Depends(get_db)
-):
-    limit = 10
-    stmt = select(InvestmentBase).where(InvestmentBase.name.contains(investment))
-    matches = db.scalars(stmt).all()
-
-    if len(matches)>limit:
-        return fronts.TemplateResponse(request,"investment.html", {
-            "request":request,
-            "user":require_user(request),
-            "error":"Please be more specific",
-            "investments":[]
-            })
-    resualt = []
-    for investment_block in matches:
-        invest= next((invest for invest in user.investments if investment_block.id==invest.asset_id),None)
-        bought = InvestmentResponse(investment_block.id,investment_block.name)
-        price_query = select(InvestmentPrice).where(InvestmentPrice.asset_id==investment_block.id)
-        price = db.scalars(price_query).one_or_none().price
-        if invest!=None:
-            bought = InvestmentResponse(investment_block.id,investment_block.name,invest.quantity,True,price*invest.quantity,invest.quantity*invest.purchase_price)
-        bought.price = price
-        resualt.append(bought)
-    return  fronts.TemplateResponse(request,"investment.html", {
-                "request":request,
-                "user":user,
-                "error": "",
-                "investments":resualt
-                })
 
    
 
@@ -233,15 +174,7 @@ def search(
 #    CATEGORY    *
 #*****************
 
-@app.post("/save")
-def save(request:fastapi.Request,
-          ctype: int = fastapi.Form(...),
-          category: str = fastapi.Form(...),
-          db: Session = fastapi.Depends(get_db),user= fastapi.Depends(require_user)):
-    type_cast = {1:"income",0:"expense"}
-    user.categories.append(Category(name=category,type=type_cast[ctype]))
-    db.commit()
-    return RedirectResponse("/setting", status_code=303)
+
 
 
 
