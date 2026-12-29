@@ -20,7 +20,7 @@ def income(
     
     date_tuple = date_convertor(date)
     record(db,user,kind=Kind.IN,amount=amount,category=category,**date_tuple)
-    return RedirectResponse("/home",status_code=303)
+    return RedirectResponse("/account",status_code=303)
 
 @ledger.post("/expense")
 def expense(
@@ -31,5 +31,5 @@ def expense(
           user= Depends(require_user)):
     date_tuple = date_convertor(date)
     record(db,user,kind=Kind.OUT,amount=amount,category=category,**date_tuple)
-    return RedirectResponse("/home",status_code=303)
+    return RedirectResponse("/account",status_code=303)
     

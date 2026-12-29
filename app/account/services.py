@@ -17,9 +17,7 @@ IS_PROD = False
 
 # password rules
 def hash_password(password: str) -> bytes:
-    hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
-    print(type(hashed))
-    return hashed
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
 
 def verify_password(password: str, hashed: bytes) -> bool:
     try:

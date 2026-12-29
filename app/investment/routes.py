@@ -49,8 +49,6 @@ def search(
         stat = {}
         if invest!=None:
             stat.update({"quantity":invest.quantity,"spent":invest.quantity*invest.purchase_price})
-            print('and')
-        print(stat)
         bought = make_investment_response(db,investment_block.id,investment_block.name,**stat)
         resualt.append(bought)
     return  fronts.TemplateResponse(request,"investment.html", {

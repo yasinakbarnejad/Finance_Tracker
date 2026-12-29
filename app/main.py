@@ -7,7 +7,7 @@ from sqlalchemy import select, or_
 from fastapi.staticfiles import StaticFiles
 import app.util as util
 import os
-import app.report as reportm
+import app.report_dep as reportm
 from sqlalchemy.orm import Session
 import hashlib
 import bcrypt
@@ -15,6 +15,7 @@ from app.account.services import require_user
 from app.account.routes import account
 from app.ledger.routes import ledger
 from app.investment.routes import trader
+from app.report.routes import reporter
 
 fronts = Jinja2Templates(directory="app/fronts")
 app = fastapi.FastAPI(version="2.0.0")
@@ -24,6 +25,7 @@ os.makedirs("app/data/trans", exist_ok=True)
 app.include_router(account)
 app.include_router(ledger)
 app.include_router(trader)
+app.include_router(reporter)
 
 #*****************************************
 #                HELPERS                 *
@@ -122,16 +124,7 @@ def get_net_chart(request:fastapi.Request,
     }
 )
 
-@app.post("/select", response_class=HTMLResponse,)
-def select_report_type(
-    request:fastapi.Request,
-    type: str= fastapi.Form(...),
-    user= fastapi.Depends(require_user)):
-    if not type:
-        type_num = -1
-    else:
-        type_num = int(type)
-    return fronts.TemplateResponse(request,"report.html", {"request":request, "user": user, "type" : type_num})
+
 
 #*********************
 #      GET PAGES     *
@@ -159,25 +152,3 @@ def report_page(request: fastapi.Request, error: str | None = None,user= fastapi
         "user" :  user,
         "type" : -1
     })
-
-
-
-
-
-#*******************************
-#          INVESTMENT          *
-#*******************************
-
-   
-
-#*****************
-#    CATEGORY    *
-#*****************
-
-
-
-
-
-
-
-

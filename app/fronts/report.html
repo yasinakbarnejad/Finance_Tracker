@@ -10,52 +10,55 @@
 <div class="page-head"><h1>Reports</h1></div>
 
 <section class="panel toolbar" aria-label="Report options">
-    <form action="/account/select" method="post">
+    <form action="/report/select" method="post">
         <fieldset>
             <legend>Report type</legend>
             <div class="seg-group">
-                <label class="seg"><input type="radio" name="type" value="1" required {% if type == 1 %}checked{% endif %}><span>Monthly</span></label>
-                <label class="seg"><input type="radio" name="type" value="2" {% if type == 2 %}checked{% endif %}><span>Annual</span></label>
-                <label class="seg"><input type="radio" name="type" value="3" {% if type == 3 %}checked{% endif %}><span>Net worth</span></label>
+                <label class="seg"><input type="radio" name="type" value="monthly" required {% if type == 1 %}checked{% endif %}><span>Monthly</span></label>
+                <label class="seg"><input type="radio" name="type" value="annual" {% if type == 2 %}checked{% endif %}><span>Annual</span></label>
+                <label class="seg"><input type="radio" name="type" value="net" {% if type == 3 %}checked{% endif %}><span>Net worth</span></label>
             </div>
         </fieldset>
         <button class="btn btn-ghost" type="submit">Continue</button>
     </form>
 
-    {% if type == 1 %}
-    <form action="/api/monthlychart" method="get">
+    {% if type == "monthly" %}
+    <form action="/report" method="get">
+        <input type="hidden" name="type" value="monthly">
         <div class="field">
+            <label for="year">Year</label>
+            <input type="number" id="year" name="year" placeholder="1405" min="1300"
+                   value="{{ year or '' }}" required>
             <label for="months">Month</label>
             <select id="months" name="months">
-                <option value="1">Farvardin</option>
-                <option value="2">Ordibehesht</option>
-                <option value="3">Khordad</option>
-                <option value="4">Tir</option>
-                <option value="5">Mordad</option>
-                <option value="6">Shahrivar</option>
-                <option value="7">Mehr</option>
-                <option value="8">Aban</option>
-                <option value="9">Azar</option>
-                <option value="10">Dey</option>
-                <option value="11">Bahman</option>
-                <option value="12">Esfand</option>
+                {% for n, name in [(1,"Farvardin"),(2,"Ordibehesht"),(3,"Khordad"),(4,"Tir"),
+                                   (5,"Mordad"),(6,"Shahrivar"),(7,"Mehr"),(8,"Aban"),
+                                   (9,"Azar"),(10,"Dey"),(11,"Bahman"),(12,"Esfand")] %}
+                    <option value="{{ n }}" {% if months == n %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
             </select>
         </div>
         <button class="btn btn-solid" type="submit">Show monthly report</button>
     </form>
-    {% elif type == 2 %}
-    <form action="/api/annualchart" method="get">
+
+    {% elif type == "annual" %}
+    <form action="/report" method="get">
+        <input type="hidden" name="type" value="annual">
         <div class="field">
             <label for="year">Year</label>
-            <input type="number" id="year" name="year" placeholder="1405" min="1300" required>
+            <input type="number" id="year" name="year" placeholder="1405" min="1300"
+                   value="{{ year or '' }}" required>
         </div>
         <button class="btn btn-solid" type="submit">Show annual report</button>
     </form>
-    {% elif type == 3 %}
-    <form action="/api/netchart" method="get">
+
+    {% elif type == "net" %}
+    <form action="/report" method="get">
+        <input type="hidden" name="type" value="net">
         <div class="field">
             <label for="date">Since</label>
-            <input type="text" id="date" name="date" placeholder="1405/01/01" autocomplete="off" required>
+            <input type="text" id="date" name="date" placeholder="1405/01/01" autocomplete="off"
+                   value="{{ date or '' }}" required>
         </div>
         <button class="btn btn-solid" type="submit">Show net worth</button>
         <script>

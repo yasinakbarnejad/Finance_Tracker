@@ -6,28 +6,23 @@ from sqlalchemy.orm import Session
 from app.database import engine
 from app.ledger.models import Transaction
 
+from dataclasses import dataclass
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from app import ledger
+
+
+
 class Report:
-    @staticmethod
-    def read_file(user_id : int, db:Session):
-        stmt = select(Transaction).where(Transaction.user_id == user_id)
-        df = pd.read_sql(stmt, engine)
-        return df
+    pass
 class Monthly(Report):
     def __init__(self, user_id, db, month):
         df = self.read_file(user_id,db)
         self.first = self.style_fig(self.compare_chart(df, month))
         self.second = self.style_fig(self.expense_pie(df, month))
         self.third = self.style_fig(self.income_pie(df, month))
-    @staticmethod
-    def style_fig(fig):
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Instrument Sans, sans-serif", color="#f0e9fb"),
-            colorway=["#b997ff", "#74e3b4", "#ff8fa0", "#ffd479", "#7cc4ff", "#e59bff"],
-            margin=dict(l=40, r=20, t=20, b=40),
-        )
-        return fig
     @staticmethod
     def compare_chart(df:pd.DataFrame, month):
         filtered_income = df[(df["type"]==1) & (df["month"]==month)]
@@ -63,16 +58,7 @@ class Annual(Report):
         self.first = self.style_fig(self.compare_chart(df, year))
         self.second = self.style_fig(self.expense_pie(df, year))
         self.third = self.style_fig(self.income_pie(df, year))
-    @staticmethod
-    def style_fig(fig):
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Instrument Sans, sans-serif", color="#f0e9fb"),
-            colorway=["#b997ff", "#74e3b4", "#ff8fa0", "#ffd479", "#7cc4ff", "#e59bff"],
-            margin=dict(l=40, r=20, t=20, b=40),
-        )
-        return fig
+
     @staticmethod
     def income_pie(df:pd.DataFrame, year):
         filtered = df[(df["type"]==1) & (df["year"]==year)] 
@@ -102,6 +88,7 @@ class Annual(Report):
             color_discrete_map={'label': 'green', 'value': 'red'},
         )
         return fig
+
 class Net(Report):
     def __init__(self,user_id,db, date,net_worth):
         df = self.read_file(user_id,db)
@@ -116,16 +103,6 @@ class Net(Report):
         newrow = {"date" : str(dt.today()), "net": net_worth}
         df = pd.concat([pd.DataFrame([newrow]),df],ignore_index=False)
         self.first = self.style_fig(px.line(df,x="date",y="net"))
-    @staticmethod
-    def style_fig(fig):
-        fig.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Instrument Sans, sans-serif", color="#f0e9fb"),
-            colorway=["#b997ff", "#74e3b4", "#ff8fa0", "#ffd479", "#7cc4ff", "#e59bff"],
-            margin=dict(l=40, r=20, t=20, b=40),
-        )
-        return fig
 
         
         
