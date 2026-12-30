@@ -7,6 +7,7 @@ from app.account.models import User
 from app.account.schemas import Kind
 from app.ledger.models import Transaction
 from app.report.schema import ReportResponse
+import numpy as np
 import plotly.express as px
 import pandas as pd
 import datetime
@@ -62,10 +63,6 @@ def read_file(user_id: int, db: Session, **filters):
             stmt = stmt.where(
                 Transaction.date >= filters["date"]
             )
-        if "type" in filters:
-            stmt = stmt.where(
-                Transaction.type == filters["type"]
-            )
 
         rows = db.execute(stmt).mappings().all()
 
@@ -94,9 +91,8 @@ def by_category(df : pandas.DataFrame,type:int)->Figure:
 def balance_over_time(db, user : User,date)->Figure:
     df = read_file(user.id, db, date=date)
     df = df[df["date"]>=date]
-    df = df.assign(change= -df["amount"] *df["type"])
+    df = df.assign(change=np.where(df["type"] == Kind.IN, df["amount"], -df["amount"]))
     df = pd.DataFrame(df.groupby(["date"],as_index=False)["change"].sum())
-
     df = df.sort_values(by=["date"],ascending=False)
 
     df["net"] = df["change"].cumsum()+user.net_worth
