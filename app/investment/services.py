@@ -21,7 +21,7 @@ def get_price(db: Session,asset_id: int)->InvestmentPrice:
         ).one_or_none()
     if price is None:
         raise TradeError("no price for this asset")
-    return price.price   
+    return price
 def validate_investment(quantity:int,action:Action)->None:
     if quantity <= 0:
             raise TradeError("quantity must be positive")
