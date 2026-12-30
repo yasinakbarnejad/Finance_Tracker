@@ -1,6 +1,6 @@
 from fastapi import Request, APIRouter, Form, Depends
 from sqlalchemy.orm import Session
-from app.account.models import User
+from app.account.models import Category, User
 from app.account.services import authenticate, create_session, create_user, set_session_cookie, sign_up_check, require_user,available,add_category
 from app.database import get_db
 from fastapi.templating import Jinja2Templates
@@ -72,7 +72,7 @@ def save(request:Request,
           ctype: int = Form(...),
           name: str = Form(...),
           db: Session = Depends(get_db),user: User= Depends(require_user)):
-    add_category()
+    add_category(name,ctype,db,user)
     return RedirectResponse("/account/setting", status_code=303)
 
 @account.get("/")

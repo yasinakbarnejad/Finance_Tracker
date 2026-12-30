@@ -40,8 +40,6 @@ def search(
     user= fastapi.Depends(require_user),
     db: Session= fastapi.Depends(get_db)
 ):
-    
-
     matches = search_investment(db,investment)
     resualt = []
     for investment_block in matches:

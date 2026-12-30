@@ -20,6 +20,8 @@ def record(db: Session, user: User, *, kind: Kind, amount: int,
            category: str, date, month: int, year: int) -> Transaction:
     tx = Transaction(amount=amount, category=category, type=int(kind),
                      date=date, month=month, year=year)
+    if amount <= 0:
+        raise ValueError("Amount must be positive")
     user.transactions.append(tx)
     user.net_worth += delta(kind, amount)
     db.commit()

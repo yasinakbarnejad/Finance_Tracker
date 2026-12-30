@@ -1,6 +1,8 @@
+
+from decimal import Decimal
 from sqlalchemy import Integer,BigInteger
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import ForeignKey, Integer, String, DateTime
+from sqlalchemy import ForeignKey, Integer, String, DateTime,Numeric
 
 from app.base import base
 from datetime import datetime
@@ -25,7 +27,7 @@ class InvestmentHolding(base):
     user_id : Mapped[int] = mapped_column(ForeignKey("users.id"))
 
     quantity: Mapped[int] = mapped_column(Integer)
-    purchase_price: Mapped[int] = mapped_column(BigInteger)
+    purchase_price: Mapped[Decimal] = mapped_column(Numeric(20, 4))
 class InvestmentPrice(base):
     __tablename__ = "investment_price"
 
@@ -34,7 +36,7 @@ class InvestmentPrice(base):
 
     price: Mapped[int] = mapped_column(BigInteger)
 
-    fetched_at : Mapped[datetime] = mapped_column(DateTime) 
+    fetched_at : Mapped[datetime] = mapped_column(DateTime(timezone=True)) 
 class InvestmentResponse:
     def __init__(self,asset_id,name,stocks=0,spent=0,price=0):
         self.stocks = stocks

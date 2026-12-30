@@ -22,11 +22,8 @@ app.include_router(trader)
 app.include_router(reporter)
 
 @app.get("/" , response_class=HTMLResponse)
-def home(request: fastapi.Request):
-    return fronts.TemplateResponse(request,"main.html",
-    {
-        "response" : "success"
-    })
+def health(request: fastapi.Request):
+    return {"response":"healthy"}
 
 
 @app.get("/contact", response_class=HTMLResponse)
