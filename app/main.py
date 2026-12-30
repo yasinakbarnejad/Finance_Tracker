@@ -1,13 +1,10 @@
 import fastapi
-from datetime import datetime, timezone
-from app.database import get_db
+
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy import select, or_
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 import os
-from sqlalchemy.orm import Session
 from app.account.services import require_user
 from app.account.routes import account
 from app.ledger.routes import ledger

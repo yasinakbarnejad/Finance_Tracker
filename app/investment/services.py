@@ -28,10 +28,9 @@ def validate_investment(quantity:int,action:Action)->None:
     if action not in (Action.BUY, Action.SELL):
         raise TradeError("invalid action")
 def search_investment(db:Session,name:str)->list[InvestmentBase]:
-    limit = SEARCH_LIMIT
-    stmt = select(InvestmentBase).where(InvestmentBase.name.contains(name))
+    stmt = select(InvestmentBase).where(InvestmentBase.name.contains(name)).limit(SEARCH_LIMIT)
     matches = list(db.scalars(stmt).all())
-    return matches[0:10]
+    return matches
 def make_investment_response(db:Session,id:int,name:str,*,quantity:int=0,spent:int=0)->InvestmentResponse:
     return InvestmentResponse(id,name,quantity,spent,get_price(db,id))
 

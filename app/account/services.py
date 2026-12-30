@@ -6,7 +6,6 @@ from fastapi import Request, Response, Depends, HTTPException
 from app.account.models import User, UserSession,Category
 from app.account.schemas import Kind
 from app.database import get_db
-from app.shared import *
 
 
 

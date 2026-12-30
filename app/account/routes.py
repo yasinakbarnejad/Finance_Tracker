@@ -1,11 +1,8 @@
-from venv import create
-
 from fastapi import Request, APIRouter, Form, Depends
 from sqlalchemy.orm import Session
 from app.account.models import User
 from app.account.services import authenticate, create_session, create_user, set_session_cookie, sign_up_check, require_user,available,add_category
 from app.database import get_db
-from app.account.routes import *
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import  RedirectResponse
 from sqlalchemy.exc import IntegrityError

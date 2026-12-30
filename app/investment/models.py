@@ -11,7 +11,7 @@ class InvestmentBase(base):
     id : Mapped[int] = mapped_column(primary_key=True)
 
     name: Mapped[str] = mapped_column(String(200),nullable=False)
-    fund_type : Mapped[int] = mapped_column(String(200),nullable=True)
+    fund_type : Mapped[str] = mapped_column(String(200),nullable=True)
 
     manager: Mapped[str] = mapped_column(String(200),nullable=True)
 
