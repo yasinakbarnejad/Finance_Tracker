@@ -14,7 +14,7 @@ import datetime
 
 def build(db, user_id: int, **filters) -> ReportResponse:
     df = read_file(user_id,db,**filters)
-    return ReportResponse(by_category(df,Kind.OUT),by_category(df,Kind.IN),income_vs_expense(df))
+    return ReportResponse(income_vs_expense(df),by_category(df,Kind.OUT),by_category(df,Kind.IN))
      
 def convert_charts(report:ReportResponse)->dict[str,str]:
     charts = {
