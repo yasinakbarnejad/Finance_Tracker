@@ -1,6 +1,6 @@
 from sqlalchemy import Integer,BigInteger
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import ForeignKey, Integer, String, Date
+from sqlalchemy import ForeignKey, Integer, String, DateTime
 
 from app.base import base
 from datetime import datetime
@@ -34,7 +34,7 @@ class InvestmentPrice(base):
 
     price: Mapped[int] = mapped_column(BigInteger)
 
-    fetched_at : Mapped[datetime] = mapped_column(Date) 
+    fetched_at : Mapped[datetime] = mapped_column(DateTime) 
 class InvestmentResponse:
     def __init__(self,asset_id,name,stocks=0,spent=0,price=0):
         self.stocks = stocks
