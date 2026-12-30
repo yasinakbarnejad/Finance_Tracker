@@ -1,6 +1,6 @@
 from typing import Literal
 import pandas
-from sqlalchemy import select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 from plotly.graph_objects import Figure
 from app.account.models import User
@@ -88,18 +88,47 @@ def by_category(df : pandas.DataFrame,type:int)->Figure:
     final = filtered[["category","amount"]]
     df_grouped = final.groupby('category', as_index=False)['amount'].sum()
     return style_fig(px.pie(df_grouped, values='amount', names='category'))
-def balance_over_time(db, user : User,date)->Figure:
-    df = read_file(user.id, db, date=date)
-    df = df[df["date"]>=date]
-    df = df.assign(change=np.where(df["type"] == Kind.IN, df["amount"], -df["amount"]))
-    df = pd.DataFrame(df.groupby(["date"],as_index=False)["change"].sum())
-    df = df.sort_values(by=["date"],ascending=False)
+def query_net(db:Session, user : User,date:datetime.date)->list[Transaction]:
+    now = datetime.date.today()
+    daily_changes_stmt = (
+        select(
+            Transaction.date,
+            func.sum(
+                case(
+                    (Transaction.type == int(Kind.IN), Transaction.amount),
+                    else_=-Transaction.amount,
+                )
+            ).label("change"),
+        )
+        .where(
+            Transaction.user_id == user.id,
+            Transaction.date > date,
+            Transaction.date <= now,
+        )
+        .group_by(Transaction.date)
+    )
+    return db.execute(daily_changes_stmt).all()
+def balance_over_time(db:Session, user : User,date:datetime.date,)->Figure:
+    today = datetime.date.today()
+    rows = query_net(db,user,date)
+    days = [date + datetime.timedelta(days=i) for i in range((today - date).days + 1)]
+    changes = {
+        row.date: int(row.change or 0)
+        for row in rows
+    }
+    current_balance = user.net_worth
+    future_changes = 0
+    balances = {}
 
-    df["net"] = df["change"].cumsum()+user.net_worth
-    df = df[["net","date"]]
-    newrow = {"date" : str(datetime.date.today()), "net": user.net_worth}
-    df = pd.concat([pd.DataFrame([newrow]),df],ignore_index=False)
-    return style_fig(px.line(df,x="date",y="net"))
+    for day in reversed(days):
+        balances[day] = current_balance - future_changes
+        future_changes += changes.get(day, 0)
+
+    df = pd.DataFrame({
+        "date": days,
+        "balance": [balances[day] for day in days],
+    })
+    return style_fig(px.line(df,x="date",y="balance"))
 def income_vs_expense(df: pd.DataFrame)->Figure: 
     filtered_income = df[(df["type"]==1)]
     filtered_expense = df[(df["type"]==0)] 
