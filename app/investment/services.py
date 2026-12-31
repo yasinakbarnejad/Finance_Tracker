@@ -12,13 +12,13 @@ from datetime import datetime,timezone
 
 SEARCH_LIMIT = 10
 #date method
-def get_jdate()->tuple[int,int]:
-    return  jdatetime.date.today().month, jdatetime.date.today().year
+def get_jdate()->dict[str,int]:
+    return  {"month":jdatetime.date.today().month,"year": jdatetime.date.today().year}
 
 def get_price(db: Session,asset_id: int)->InvestmentPrice:
     price = db.scalars(
-            select(InvestmentPrice).where(InvestmentPrice.asset_id == asset_id)
-        ).order_by(InvestmentPrice.fetched_at.desc()).limit(1).first()
+            select(InvestmentPrice).where(InvestmentPrice.asset_id == asset_id).order_by(InvestmentPrice.fetched_at.desc())
+        ).limit(1).first()
     if price is None:
         raise TradeError("no price for this asset")
     return price
